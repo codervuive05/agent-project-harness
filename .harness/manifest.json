@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "modules": [
+    "engineering",
+    "architecture",
+    "verification",
+    "tools"
+  ],
+  "skills": [
+    {
+      "name": "skill-creator",
+      "reason": "Author and validate selective Markdown workflows"
+    }
+  ],
+  "tools": [],
+  "managed": {
+    ".harness/router.md": {
+      "sha256": "9c57640edd20aeaaff1ad70b73f41e3e6c6650ef5294f99bc8e766c4cb6855ac",
+      "kind": "file"
+    },
+    ".harness/engineering.md": {
+      "sha256": "ca1413f03c31a2d53e3c5704fd7df8c4097537fdc0c9cf1bad3ae200f2e9a698",
+      "kind": "file"
+    },
+    ".harness/architecture.md": {
+      "sha256": "55894ca206819ed46c292832c70a904cdaed7ea2dd2766a38a428dccfc22b9a7",
+      "kind": "file"
+    },
+    ".harness/verification.md": {
+      "sha256": "c306867de1fa261358464772f3ef8bad03da8e087a1eaf8069e6ac759377f1d1",
+      "kind": "file"
+    },
+    ".harness/tools.md": {
+      "sha256": "e00b36e9b0352c65e387280ea141f8e9078c0d497cfbd904a2f51ded2d07bd0c",
+      "kind": "file"
+    },
+    ".harness/capabilities.md": {
+      "sha256": "6c8ca6441bb6c6d66c0ced1a634deb6b0ccdc5fa73196aca9ad020d211056b29",
+      "kind": "file"
+    },
+    "AGENTS.md": {
+      "sha256": "00f78e6675032ff16558b683ba1506ae449a71444bfc4a7fc16070182112c0da",
+      "kind": "block"
+    },
+    ".gitignore": {
+      "sha256": "156644cb661e858de004c63e7b9564d21865ea7084834469c32785e7fa747836",
+      "kind": "block"
+    }
+  }
+}
