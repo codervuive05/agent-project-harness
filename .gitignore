@@ -4,14 +4,11 @@ __pycache__/
 *.egg-info/
 dist/
 build/
-.harness/local/
-.harness/lock
 .env
 .env.*
 !.env.example
 skills/project-harness/local-install.md
 .playwright-mcp/
-
 
 <!-- project-harness:start -->
 .harness/local/

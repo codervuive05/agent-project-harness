@@ -3,6 +3,7 @@ from pathlib import Path
 
 from .storage import atomic, digest, encode, read_json, safe_path
 from .tasks import active_task, identifier
+from .source import extract
 
 
 def recipe(root):
@@ -17,6 +18,15 @@ def recipe(root):
     for rel in dict.fromkeys(paths):
         path = safe_path(root, rel)
         items.append({"key": rel, "path": str(path), "exists": path.is_file(), "kind": "project"})
+    groups = {}
+    for selection in task.get('read_ranges', []):
+        groups.setdefault(selection['path'], []).append(selection)
+    for rel, selections in groups.items():
+        selections = sorted(selections, key=lambda x: x['start'])
+        path = safe_path(root, rel)
+        suffix = ','.join(f"L{x['start']}-L{x['end']}" for x in selections)
+        items.append({'key': f'{rel}#{suffix}', 'path': str(path), 'exists': path.is_file(),
+                      'kind': 'excerpt', 'selections': selections})
     local = bindings(root)
     for skill in task.get("skills", []):
         bound = local.get(skill["name"], {})
@@ -26,10 +36,14 @@ def recipe(root):
     return items
 
 
-def context(root, session, budget, receipts=(), reset=False, only=()):
+def validate_context_options(session, budget):
     identifier(session)
     if not 256 <= budget <= 2_000_000:
         raise ValueError("Byte budget must be 256..2000000")
+
+
+def context(root, session, budget, receipts=(), reset=False, only=()):
+    validate_context_options(session, budget)
     ledger_path = safe_path(root, f".harness/local/sessions/{session}.json")
     ledger = {"schema": 1, "seen": {}} if reset or not ledger_path.exists() else read_json(ledger_path)
     if ledger.get("schema") != 1:
@@ -55,7 +69,23 @@ def context(root, session, budget, receipts=(), reset=False, only=()):
             missing.append(item["key"])
             continue
         raw = Path(item["path"]).read_bytes()
-        sha = digest(raw)
+        metadata = {}
+        if item['kind'] == 'excerpt':
+            selections = item['selections']
+            chunks = [extract(root, selection, raw) for selection in selections]
+            if len(chunks) == 1:
+                raw = chunks[0]
+                source = selections[0]
+            else:
+                raw = b'\n'.join(f"--- lines {s['start']}-{s['end']} ---\n".encode()+chunk
+                                 for s, chunk in zip(selections, chunks))
+                source = {'path': selections[0]['path'], 'sha256': selections[0]['sha256'],
+                          'ranges': [{k: s[k] for k in ('start', 'end', 'reason')} for s in selections]}
+            # Whole-file pin invalidates every excerpt even for changes outside its lines.
+            sha = selections[0]['sha256']
+            metadata = {'source': source, 'partial': True}
+        else:
+            sha = digest(raw)
         total += len(raw)
         if item["kind"] == "skill" and sha != item["expected_sha256"]:
             drift.append(item["key"])
@@ -67,7 +97,7 @@ def context(root, session, budget, receipts=(), reset=False, only=()):
             deferred.append({"key": item["key"], "bytes": len(raw), "reason": "budget; request this key with --only and sufficient --budget"})
             continue
         text = raw.decode("utf-8-sig")
-        emitted.append({"key": item["key"], "text": text, "receipt": item["key"] + "@" + sha})
+        emitted.append({"key": item["key"], "text": text, "receipt": item["key"] + "@" + sha, **metadata})
         used += len(raw)
         ledger.setdefault("offered", {})[item["key"]] = sha
     atomic(ledger_path, encode(ledger))
@@ -75,4 +105,4 @@ def context(root, session, budget, receipts=(), reset=False, only=()):
     return {"session": session, "tool_observations": observations(root, session, active_task(root).get("tools", [])), "files": emitted, "unchanged_acknowledged": unchanged,
             "deferred": deferred, "missing": missing, "changed_skills_requiring_review": drift,
             "content_bytes_emitted": used, "recipe_bytes": total,
-            "note": "Bytes, not tokens. Never skip required deferred files. Acknowledge receipts only after reading. Use a NEW session or --reset after a new chat/compaction; disk receipts are not model memory."}
+            "note": "Bytes, not tokens. Excerpts are partial: inspect dependencies/expand when insufficient. Never skip required deferred files. Acknowledge only after reading. NEW session or --reset after new chat/compaction; receipts are not memory."}

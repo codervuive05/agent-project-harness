@@ -9,7 +9,7 @@ import unittest
 
 from project_harness.cli import doctor, install, load, main
 from project_harness.context import context
-from project_harness.tasks import apply_task, record, template
+from project_harness.tasks import apply_task, record, template, render, MODES
 from project_harness.selection import select_candidates
 from project_harness.catalog import discover
 
@@ -29,6 +29,45 @@ class WorkflowTests(unittest.TestCase):
         path.parent.mkdir(parents=True)
         path.write_text(f"---\nname: {name}\ndescription: UI research\n---\n{body}", encoding="utf-8")
         return path.parent.parent
+
+    def test_compact_contract_preserves_obligations_in_every_mode(self):
+        self.spec.update(assumptions=['Synthetic roster only'], unknowns=['Storage quota failure'])
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                self.spec['mode'] = mode
+                text = render(self.spec).decode('utf-8')
+                for value in [self.spec['request'], self.spec['objective'],
+                              *self.spec['acceptance'], *self.spec['constraints'],
+                              *self.spec['assumptions'], *self.spec['unknowns']]:
+                    self.assertIn(value, text)
+                self.assertEqual(text.count(self.spec['request']), 1)
+                if mode in ('audit', 'discussion'):
+                    self.assertIn('do not implement', text)
+
+    def test_update_migrates_active_prompt_and_keeps_recipe_selective(self):
+        from project_harness.storage import apply
+        apply_task(self.root, self.spec, [])
+        state = load(self.root)
+        task_path = '.harness/tasks/scan.md'
+        # A managed prompt from an older generator, not a user customization.
+        apply(self.root, state, {task_path: b'# Legacy prompt\n'}, {})
+        contract = (self.root / '.harness/tasks/scan.json').read_bytes()
+        project = (self.root / '.harness/project.md').read_bytes()
+        install(self.root)
+        self.assertEqual((self.root / task_path).read_bytes(), render(self.spec))
+        self.assertEqual((self.root / '.harness/tasks/scan.json').read_bytes(), contract)
+        self.assertEqual((self.root / '.harness/project.md').read_bytes(), project)
+        self.assertTrue((self.root / '.harness/workflow.md').is_file())
+        keys = [x['key'] for x in context(self.root, 'compact', 200000)['files']]
+        self.assertNotIn('.harness/workflow.md', keys)
+        self.assertTrue(doctor(self.root)['ok'])
+        # Editing a task must block update before any other managed write.
+        (self.root / task_path).write_text('User customization', encoding='utf-8')
+        router_before = (self.root / '.harness/router.md').read_bytes()
+        with self.assertRaises(ValueError):
+            install(self.root, ['game'])
+        self.assertEqual((self.root / '.harness/router.md').read_bytes(), router_before)
+        self.assertFalse((self.root / '.harness/game.md').exists())
 
     def test_apply_adds_needed_capabilities_and_preserves_decisions(self):
         library = self.skill("library")

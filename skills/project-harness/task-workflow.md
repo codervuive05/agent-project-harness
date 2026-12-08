@@ -42,6 +42,8 @@ Modes: new, fix, refine, redesign, architecture, audit, discussion. Skill role: 
 
 After you actually read emitted content, use `--ack '<key>@<sha256>'` for its receipt. This only suppresses unchanged content in that explicitly named session. Never acknowledge unread content. New chat or compaction requires a NEW session or `--reset`; disk state is not model memory. External tools may still inject their own context outside harness control. Bytes are not actual token cost.
 
+For source excerpts (CLI 0.3.0+), search function locations, then use `excerpt PATH --start N --end M --reason ...`. Add its reviewed `selection` to optional task `read_ranges`, removing the same path from `read_files`. Inspect relevant callers/state/cleanup and expand when insufficient; small files may remain full reads. Excerpts pin the whole-file hash: any source change requires reviewing ranges/dependencies before repinning. The CLI stores excerpt tasks as schema 2 so old versions reject them. Multiple ranges in one file are grouped with line markers; use the exact emitted key for --only. Read project instructions in full. Account for discovery and metadata overhead as well as source bytes.
+
 ## 4. Work, verify and maintain
 
 Use the selected skills and tools to do the task. Discover the real plugin/MCP interface; do not infer connection from installation. After actual discovery/test, `observe-tool <name> --session <id> --status available|unavailable|needs-auth --evidence "<observed result>"` records a caller observation only for that session. Never include credentials. An unavailable tool may require another workflow; do not manufacture success.

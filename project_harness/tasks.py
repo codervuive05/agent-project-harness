@@ -5,6 +5,7 @@ import re
 
 from .catalog import discover, metadata, missing_skill_links
 from .storage import apply, atomic, digest, encode, read_json, safe_path
+from .source import source_path, validate_ranges, extract
 
 MODES = {"new", "fix", "refine", "redesign", "architecture", "audit", "discussion"}
 
@@ -25,8 +26,8 @@ def strings(value, field, required=False):
 
 def validate(spec, root):
     from .cli import DESCRIPTIONS
-    if not isinstance(spec, dict) or spec.get("schema") != 1:
-        raise ValueError("Task schema must be 1")
+    if not isinstance(spec, dict) or spec.get("schema") not in (1, 2):
+        raise ValueError("Task schema must be 1 or 2")
     identifier(spec.get("id"))
     for field in ("request", "objective"):
         if not isinstance(spec.get(field), str) or not spec[field].strip():
@@ -38,10 +39,8 @@ def validate(spec, root):
     if any(x not in DESCRIPTIONS for x in spec.get("modules", [])):
         raise ValueError("Unknown task module")
     for relative in spec.get("read_files", []):
-        safe_path(root, relative)
-        # Read recipes must not turn into credential dumps.
-        if any(part.lower() in (".git", ".aws", "node_modules") or part.lower().startswith(".env") for part in Path(relative).parts):
-            raise ValueError(f"Excluded context path: {relative}")
+        source_path(root, relative)
+    validate_ranges(root, spec.get('read_ranges', []), spec.get('read_files', []))
     skills = spec.get("skills", [])
     if not isinstance(skills, list):
         raise ValueError("skills must be an array")
@@ -57,16 +56,18 @@ def validate(spec, root):
     tools = spec.get("tools", [])
     if not isinstance(tools, list):
         raise ValueError("tools must be an array")
-    for tool in tools:
-        if not isinstance(tool, dict) or tool.get("kind") not in ("cli", "plugin", "mcp") or not all(isinstance(tool.get(k), str) and tool[k].strip() for k in ("name", "reason")):
-            raise ValueError("Each tool requires name, kind and reason")
+    for index, tool in enumerate(tools):
+        if not isinstance(tool, dict) or not all(isinstance(tool.get(k), str) and tool[k].strip() for k in ("name", "reason")):
+            raise ValueError(f'tools[{index}] requires nonempty name and reason')
+        if tool.get('kind') not in ('cli', 'plugin', 'mcp'):
+            raise ValueError(f'tools[{index}].kind must be cli, plugin, or mcp; use cli for local terminal commands')
     return spec
 
 
 def template(task_id, request):
     return {"schema": 1, "id": identifier(task_id), "request": request, "objective": request,
             "mode": "discussion", "acceptance": [], "constraints": [], "assumptions": [],
-            "unknowns": [], "modules": [], "skills": [], "tools": [], "read_files": []}
+            "unknowns": [], "modules": [], "skills": [], "tools": [], "read_files": [], "read_ranges": []}
 
 
 def resolve_skills(spec, roots):
@@ -98,46 +99,29 @@ def resolve_skills(spec, roots):
 
 
 def render(spec):
-    def bullets(field):
-        return "\n".join("- " + x for x in spec.get(field, [])) or "- None recorded."
-    return f"""# Task {spec['id']}
-
-## ROLE
-Senior Software Engineer and Software Architect; scale workflow to `{spec['mode']}`.
-
-## OBJECTIVE
-{spec['objective']}
-
-## USER REQUIREMENTS
-{spec['request']}
-
-## PROJECT CONTEXT
-Consult project.md and decisions.md only for relevant confirmed facts. Source is authoritative for current implementation.
-
-## EXECUTION RULES / constraints
-{bullets('constraints')}
-
-## Assumptions (not confirmed)
-{bullets('assumptions')}
-
-## Unknowns
-{bullets('unknowns')}
-
-## WORKFLOW
-Read the selected modules and skills, inspect relevant source, implement within scope, verify actual behavior. Discussion-only means no implementation.
-
-## VALIDATION / DEFINITION OF DONE
-{bullets('acceptance')}
-
-## FINAL REPORT
-Outcome, cause when relevant, changes/files, actual checks, limitations and next action. Do not claim completion from a generated plan alone.
-""".encode("utf-8")
+    # Keep every task-specific obligation; omit empty fields and shared ceremony.
+    parts = [f"# Task {spec['id']} ({spec['mode']})", spec['request']]
+    if spec['objective'] != spec['request']:
+        parts.append("## Objective\n" + spec['objective'])
+    if spec['mode'] == 'audit':
+        parts.append("Verify and report; do not implement changes unless requested.")
+    elif spec['mode'] == 'discussion':
+        parts.append("Discuss only; do not implement.")
+    for field, heading in [('constraints', 'Constraints'), ('assumptions', 'Assumptions (unconfirmed)'),
+                           ('unknowns', 'Unknowns'), ('acceptance', 'Acceptance')]:
+        if spec.get(field):
+            parts.append(f"## {heading}\n" + "\n".join('- ' + x for x in spec[field]))
+    if spec.get('modules'):
+        parts.append("Modules: " + ', '.join(f"`{x}.md`" for x in spec['modules']) + '.')
+    return ("\n\n".join(parts) + "\n").encode('utf-8')
 
 
 def apply_task(root, spec, roots):
     from .cli import bindings, generated, inspect, load, seed_documents
     from . import __version__
     validate(spec, root)
+    for selection in spec.get('read_ranges', []):
+        extract(root, selection)  # Reject stale/out-of-bounds selections before any write.
     chosen = resolve_skills(spec, roots)
     manifest = safe_path(root, ".harness/manifest.json")
     state = load(root) if manifest.exists() else {"schema": 1, "version": __version__, "modules": [], "skills": [], "tools": [], "managed": {}}
@@ -152,7 +136,9 @@ def apply_task(root, spec, roots):
     for tool in spec.get("tools", []):
         state["tools"] = [x for x in state["tools"] if x["name"] != tool["name"]] + [{k: tool[k] for k in ("name", "kind", "reason")}]
     # Private machine paths never enter portable contracts.
-    portable = {k: v for k, v in spec.items() if k in ("schema", "id", "request", "objective", "mode", "acceptance", "constraints", "assumptions", "unknowns", "modules", "read_files")}
+    portable = {k: v for k, v in spec.items() if k in ("schema", "id", "request", "objective", "mode", "acceptance", "constraints", "assumptions", "unknowns", "modules", "read_files", "read_ranges")}
+    if spec.get('read_ranges'):
+        portable['schema'] = 2  # Older CLIs must reject, not silently omit source excerpts.
     portable["skills"] = [{**{k: x[k] for k in ("name", "reason", "role")},
                            **({"explicit_invocation": True} if x.get("explicit_invocation") else {})} for x in chosen]
     portable["tools"] = [{k: x[k] for k in ("name", "kind", "reason")} for x in spec.get("tools", [])]

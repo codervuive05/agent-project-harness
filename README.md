@@ -1,6 +1,6 @@
 # Project Harness
 
-Version 0.2: hồ sơ nhiệm vụ được AI điền và CLI kiểm tra, chọn skill có lý do, áp dụng phần thiếu, quản lý ngữ cảnh theo phiên và kiểm chứng bằng lệnh thật.
+Version 0.3.0: hỗ trợ đọc đoạn source theo dòng và hash toàn file; phát hiện thay đổi trước khi dùng lại đoạn cũ. Giữ router/mẫu nhiệm vụ gọn và workflow bảo trì chỉ đọc khi cần.
 
 CLI thiết lập hướng dẫn cục bộ cho AI coding agent, chọn skill và công cụ theo từng dự án. Thư viện có thể lớn; mỗi dự án chỉ cài phần cần, mỗi nhiệm vụ chỉ đọc phần liên quan.
 
@@ -65,17 +65,30 @@ Xem [schema và quy trình cho AI](skills/project-harness/task-workflow.md), [v�
 | `route "sửa giao diện"` | Gợi ý đọc theo từ khóa Việt/Anh, báo module thiếu; không tự cài |
 | `status` | Xem cấu hình đã chọn |
 | `doctor` | Kiểm tra file quản lý, binding, thay đổi skill và một số link tương đối |
-| `update` | Cập nhật từ phiên bản CLI đang chạy, không tải bản mới qua mạng |
+| `update` | Cập nhật hướng dẫn và prompt nhiệm vụ hiện hành từ CLI đang chạy; không tải bản mới qua mạng |
 | `inventory` | Kiểm kê metadata/cấu trúc entry point ra file local; phân biệt policy đã đọc với kiểm kê tĩnh |
 | `recommend --facets ui --mode refine` | Đề xuất ứng viên theo vai trò đã phân tích; báo phụ thuộc thiếu và bản cùng tên |
 | `draft ID --request ...` | Tạo bản nhiệm vụ local để AI điền từ yêu cầu thật |
 | `apply-task <plan.json>` | Kiểm tra hồ sơ, một lead skill, đường dẫn và phụ thuộc; thêm phần cần và tạo prompt nhiệm vụ |
 | `context --session ID` | Trả nội dung chọn lọc, byte budget, receipt và trạng thái công cụ theo phiên |
+| `excerpt PATH --start N --end M --reason ...` | Đọc đoạn source, trả selection để AI thêm vào `read_ranges`; không sửa file |
 | `record decision KEY --text ... --evidence ...` | Ghi quyết định có nguồn; progress/evidence/source cập nhật theo key, không nối vô hạn |
 | `observe-tool NAME --session ID --status available --evidence ...` | Lưu quan sát thực tế của agent; không biến thành quyền hay kết nối vĩnh viễn |
 | `check <checks.json> [--execute]` | Xem hoặc chạy các lệnh kiểm chứng cụ thể, lưu kết quả local; check rỗng bị từ chối |
 
 Các module có sẵn: engineering, architecture, design, ai, game, verification, tools. Module Markdown có thể dùng chung nhiều lĩnh vực; project.md chứa quyết định riêng. Khi thiếu workflow chuyên môn, agent có thể tạo project skill theo cơ chế native thay vì chia vụn module vô hạn.
+
+### Đọc source theo nhiệm vụ
+
+Khi đã xác định khoảng dòng qua tìm kiếm, ghi `path`, `start`, `end`, `reason` vào `read_ranges` và chạy `apply-task PLAN --pin-ranges --session CHAT-ID` để áp dụng và lấy context trong một lệnh. Có thể đặt ngân sách bằng `--budget`. CLI tính hash cho đoạn mới và kiểm tra hash có sẵn. Với `tools`, dùng `cli` cho lệnh terminal, `plugin` hoặc `mcp`. Nếu không cần đăng ký công cụ, để `tools: []`.
+
+`read_files` vẫn đọc toàn file. Trường tùy chọn `read_ranges` chứa các object `{path, start, end, sha256, reason}` do lệnh `excerpt` tạo: dòng bắt đầu/kết thúc tính từ 1, bao gồm hai đầu; hash SHA-256 của toàn file. AI tìm vị trí bằng search, đọc và đánh giá đoạn cùng các dependency cần thiết rồi áp dụng hồ sơ. Không bắt người dùng điền JSON. Không liệt kê trùng file đầy đủ và đoạn, hoặc các đoạn chồng nhau.
+
+Nếu file đổi ở bất kỳ đâu, `context` báo lỗi trước khi dùng lại đoạn, kể cả đã ack; AI phải xem thay đổi và chọn lại phạm vi hoặc đọc toàn file. Không tự cập nhật hash hay âm thầm cắt đoạn ngoài file. Context có path, khoảng dòng, lý do và cờ partial; `--only` nhận key dạng `src/file.js#L10-L30`. File nhỏ hoặc dependency chưa rõ nên đọc đầy đủ. Hướng dẫn AGENTS/SKILL và .harness phải đọc đầy đủ.
+
+Nhiều đoạn trong cùng file được gom thành một kết quả để giảm metadata lặp; dấu `--- lines N-M ---` phân biệt đoạn, không phải code gốc. Key khi đó có dạng `src/file.js#L1-L10,L40-L50`.
+
+Cơ chế này giảm nội dung đưa vào model, không giảm I/O: CLI vẫn đọc toàn file để kiểm hash. Search/chuẩn bị selection và metadata JSON vẫn tốn nội dung; số byte đoạn code không phải tổng token. Đây là lựa chọn do AI thực hiện, chưa có parser tự chứng minh dependency đầy đủ. `apply-task` lưu hồ sơ có đoạn source dưới schema 2 để CLI cũ từ chối thay vì bỏ qua source; cần CLI 0.3.0 trở lên. Task schema 1 vẫn được hỗ trợ.
 
 ## Dữ liệu và bảo toàn
 
@@ -92,6 +105,8 @@ Các module có sẵn: engineering, architecture, design, ai, game, verification
 
 ## Skill đầu vào cho các chat mới
 
+Thư viện màu và font cá nhân, nếu có, nằm tại `.harness/local/design-library.md` của checkout chứa `harness.py`. Khi dự án cần quyết định màu, AI tự tra vài mục theo tên, sắc thái hoặc mục đích rồi kiểm tra độ phù hợp. Nếu chọn màu mới và đã kiểm tra khi áp dụng, AI bổ sung HEX, vai trò và bối cảnh vào thư viện sau khi loại trùng. Danh mục cục bộ chỉ được tra theo nhu cầu.
+
 Thư mục `skills/project-harness/` là skill native có thể cài vào thư mục skill của agent. Để tránh phụ thuộc PATH, có thể thêm `local-install.md` bên cạnh với đường dẫn checkout và lệnh chạy local. Không đưa đường dẫn cá nhân đó lên Git. Skill này giúp discovery; AGENTS.md trong từng dự án là điểm vào bền vững khi host đọc nó. Host khác có thể cần adapter riêng; bản đầu không sửa cấu hình Claude/Gemini tự động.
 
 ## Kiểm chứng
@@ -100,6 +115,6 @@ Thư mục `skills/project-harness/` là skill native có thể cài vào thư m
 python -m unittest discover -s tests -v
 ```
 
-CI chạy các test trên Windows/Linux, Python 3.10/3.13. Có kiểm thử luồng CLI bằng subprocess, lỗi chương trình thật → sửa → chạy lại, chọn skill theo scope, context qua các phiên và bảo toàn quyết định. Bài thử trình duyệt tải ảnh/game đã được thực hiện riêng: [bằng chứng và giới hạn](docs/acceptance-2026-12-08.md). [Phân tích skill](docs/skill-selection.md) giải thích cách tránh chồng chéo. Chưa có số đo token thực tế hay thử nghiệm dài hạn với nhiều model. `route` vẫn chỉ là gợi ý từ khóa; `apply-task` là hợp đồng có cấu trúc do AI hiểu yêu cầu rồi điền, không phải bộ phân loại ngữ nghĩa giả.
+CI chạy các test trên Windows/Linux, Python 3.10/3.13. Có kiểm thử luồng CLI bằng subprocess, lỗi chương trình thật → sửa → chạy lại, chọn skill theo scope, context qua các phiên và bảo toàn quyết định. Bài thử trình duyệt tải ảnh/game đã được thực hiện riêng: [bằng chứng và giới hạn](docs/acceptance-2026-12-08.md). [Phân tích skill](docs/skill-selection.md) giải thích cách tránh chồng chéo. Các ca A/B cục bộ cho kết quả khác nhau theo cách thiết lập và kiểm thử; chưa có số liệu đủ để cam kết mức tiết kiệm token cho dự án khác. `route` gợi ý theo từ khóa; AI điền hợp đồng nhiệm vụ dựa trên yêu cầu thực tế và `apply-task` kiểm tra hợp đồng đó.
 
 Xem [nguồn và kiến trúc](docs/architecture.md). Không tự động publish dự án hoặc cài phụ thuộc có phí.
