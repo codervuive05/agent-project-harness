@@ -1,6 +1,6 @@
 # Architecture and source notes
 
-Version 0.1 is an instruction installer with selective routing, not another agent loop.
+Version 0.2 is a project/task context system with selective installation, not another agent loop.
 
 ## Ownership
 
@@ -9,6 +9,11 @@ Version 0.1 is an instruction installer with selective routing, not another agen
 - `cli.py`: project detection, module selection, binding, diagnostics and command entry points.
 - `modules/`: task-specific instruction templates. Project facts are separate user-owned documents.
 - `skills/project-harness/`: lightweight native agent entry point.
+- `tasks.py`: validated intent/acceptance contracts, capability resolution, concrete prompt rendering and durable records.
+- `selection.py`: reviewed skill-role policies and explainable candidates, with static inventory explicitly distinguished from semantic review.
+- `context.py`: active-task read recipe, byte budget, explicit read receipts and changed-content detection scoped to a caller-chosen chat session.
+- `tools.py`: session-local observations; registration never implies authentication or permanent availability.
+- `checks.py`: preview/execute one-shot verification with explicit exit statuses; no server supervision or tool installation.
 
 The existing agent owns model calls, tool execution, approvals and chat history. A project manifest records installed module IDs and managed hashes. Machine-local bindings are ignored by Git; a portable manifest stores skill names/reasons only. Plugins are recorded as required capabilities, not treated as connected accounts.
 

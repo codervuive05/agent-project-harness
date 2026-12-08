@@ -122,6 +122,12 @@ class HarnessTests(unittest.TestCase):
         path.write_text(path.read_text() + "Read ../missing/SKILL.md")
         self.assertEqual(missing_skill_links(path), ["../missing/SKILL.md"])
 
+    def test_route_does_not_match_ui_inside_build(self):
+        install(self.root)
+        self.assertNotIn("design", route(self.root, "fix build failure")["missing_modules"])
+        result = route(self.root, "chỉ giải thích, không sửa code")
+        self.assertEqual(result["suggested_reads"], [])
+
     def test_future_schema_and_path_traversal_rejected(self):
         install(self.root)
         path = self.root / ".harness/manifest.json"

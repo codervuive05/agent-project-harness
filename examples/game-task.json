@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "harvest-restart",
+  "request": "Verify harvest, completion and restart in this existing small browser game.",
+  "objective": "Restart restores score and re-enables primary input.",
+  "mode": "fix",
+  "acceptance": ["Three real clicks reach completion", "Completion disables further harvesting", "Restart sets score to zero and enables harvesting", "One more harvest increments from zero"],
+  "constraints": ["Preserve the raw HTML/JS stack", "No new art generation or engine migration"],
+  "assumptions": [],
+  "unknowns": [],
+  "modules": ["engineering", "game", "verification"],
+  "skills": [],
+  "tools": [{"name": "browser-automation", "kind": "mcp", "reason": "Playtest actual input and state transitions"}],
+  "read_files": ["game.html"]
+}

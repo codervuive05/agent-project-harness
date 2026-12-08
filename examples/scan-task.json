@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "scan-intake",
+  "request": "Verify the leaf image intake flow. Preserve the existing visual direction. No model training.",
+  "objective": "Make image validation visible and keyboard accessible without claiming a diagnosis.",
+  "mode": "refine",
+  "acceptance": ["Empty submission shows a message and focuses the upload", "Unsupported file types are rejected", "An accepted image reports that no model is connected", "No horizontal overflow at 390px"],
+  "constraints": ["Keep existing stack and palette", "No model training or paid service"],
+  "assumptions": [],
+  "unknowns": ["Production model provider and validation dataset are outside this fixture"],
+  "modules": ["engineering", "design", "ai", "verification"],
+  "skills": [{"name": "ui-ux-pro-max", "role": "lead", "reason": "Focused upload feedback and keyboard UX research"}],
+  "tools": [{"name": "browser-automation", "kind": "mcp", "reason": "Exercise real form input and responsive layout"}],
+  "read_files": ["scan.html"]
+}

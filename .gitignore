@@ -10,6 +10,7 @@ build/
 .env.*
 !.env.example
 skills/project-harness/local-install.md
+.playwright-mcp/
 
 
 <!-- project-harness:start -->

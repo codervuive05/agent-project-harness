@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harvest loop — harness verification fixture</title>
+<style>body{font:20px system-ui;margin:3rem auto;max-width:35rem;padding:1rem;background:#f7f5ea;color:#253d25}button{font:inherit;padding:1rem;margin:.5rem;min-width:7rem}:focus-visible{outline:3px solid #264ae8}output{display:block;margin:1rem}</style>
+<main><h1>Harvest loop</h1><p>Input/state regression fixture. Collect three melons, then restart.</p>
+<output id="state" aria-live="polite"></output><button id="harvest">Harvest</button><button id="restart">Restart</button></main>
+<script>
+let score=0;const output=document.querySelector('#state'),harvest=document.querySelector('#harvest');
+function render(){output.textContent=score>=3?'Harvest complete! Score: 3':'Score: '+score;harvest.disabled=score>=3;}
+harvest.addEventListener('click',()=>{if(score<3)score++;render();});
+document.querySelector('#restart').addEventListener('click',()=>{score=0;render();});render();
+</script></html>

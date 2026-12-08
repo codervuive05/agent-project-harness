@@ -2,7 +2,7 @@
 
 Machine paths live in local/bindings.json; do not read every skill.
 
-- Skill `skill-creator`: Author and validate selective Markdown workflows
+- Skill `skill-creator`: Maintain focused task instructions and validate progressive disclosure
 
 No external tools registered.
 

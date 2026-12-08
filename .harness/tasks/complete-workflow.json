@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "complete-workflow",
+  "request": "Complete the harness based on OhMyGame and installed skills; validate actual workflows beyond scaffolding.",
+  "objective": "Deliver task-specific skill selection, automatic additions and verified project workflows",
+  "mode": "new",
+  "acceptance": [
+    "Task contracts preserve intent, acceptance and unknowns",
+    "Project skills override global copies",
+    "Missing/broken dependencies are explicit",
+    "Context change/reset and decision preservation are verified",
+    "Browser upload/game and CLI regression cases execute successfully"
+  ],
+  "constraints": [
+    "Preserve user-owned files",
+    "Reuse existing native agent and tool runtime",
+    "Do not claim unmeasured token savings"
+  ],
+  "assumptions": [],
+  "unknowns": [],
+  "modules": [
+    "engineering",
+    "architecture",
+    "verification",
+    "tools"
+  ],
+  "read_files": [
+    ".harness/source-map.md"
+  ],
+  "skills": [
+    {
+      "name": "skill-creator",
+      "reason": "Maintain focused task instructions and validate progressive disclosure",
+      "role": "lead"
+    }
+  ],
+  "tools": []
+}

@@ -7,7 +7,7 @@ description: Set up or maintain project-local coding guidance, select existing s
 
 For an existing harness, read `.harness/router.md` and only its task-relevant links. Existing user instructions and project conventions take precedence.
 
-For setup, locate the CLI checkout from `local-install.md` beside this skill when present. Run its inspect command against the intended project, then select the smallest applicable module set. Inspect does not infer the complete business domain. Use the user's actual request and current source to resolve it; do not invent a stack or training requirement.
+For setup, locate the CLI checkout from `local-install.md` beside this skill when present. Run its inspect command against the intended project, then select the smallest applicable module set. Inspect does not infer the complete business domain. Use the user's actual request and current source to resolve it; do not invent a stack or training requirement. For substantial work, read [task-workflow.md](task-workflow.md) to create and apply a validated task contract, rather than leaving the project with generic templates.
 
 Initialize with `project-harness --project <folder> init`; use `--modules engineering,verification,tools` or another deliberate subset when default file-based suggestions are insufficient. Existing AGENTS.md content is preserved outside a small managed block. A conflict requires inspection and reconciliation, not a forced overwrite.
 
@@ -16,3 +16,5 @@ Search existing skill metadata, inspect the selected entry points, and bind only
 Automatically maintain confirmed project facts, source ownership and concise handoff while working. Add missing modules or bind needed skills when the current authorized task warrants it. Do not accumulate speculative rules or put transient logs into durable instructions. Keep global libraries unchanged unless that change is explicitly requested.
 
 On a new machine, rebind local skill paths and run doctor. On an update, preserve user edits and report conflicts. This is an instruction and installation layer, not a sandbox, model runtime or guarantee of token savings.
+
+Do not ask the person to fill JSON or run routine setup. You are responsible for translating their request into the task contract, choosing capabilities, applying it, implementing and verifying the work. Ask only for material unknowns. CLI candidate lists are not decisions. Never claim a fresh-chat test from merely reading files in the same model context.

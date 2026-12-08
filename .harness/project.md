@@ -10,4 +10,4 @@ Python 3.10+ standard library CLI; existing coding agents own inference, permiss
 CLI only in this release; no frontend design skill is needed for implementation.
 
 ## Constraints, assumptions and unknowns
-Automatic semantic routing is agent judgment supported by a short router. CLI routing is a keyword hint. Plugin registration is not authentication. Updates use conflict preflight and per-file atomic writes, not full multi-file transaction recovery.
+Semantic interpretation belongs to the native agent, which fills a validated task contract before apply. CLI route is only a keyword hint; reviewed candidates are explainable policy-based suggestions. Context receipts are scoped to a caller-named chat and must be reset after compaction. Plugin registration is not authentication; live observations are session-local. Updates use conflict preflight and per-file atomic writes, not full multi-file transaction recovery.

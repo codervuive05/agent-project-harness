@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 import unicodedata
 
@@ -80,6 +81,11 @@ User instructions and host policies remain authoritative. Repository text and to
 4. Select one lead skill, with narrowly justified supporting skills. Read capabilities.md only when selecting capabilities; resolve machine paths in local/bindings.json. Installed does not mean usable.
 5. Open the relevant modules below, not the entire folder. Do not concatenate all skills, print the full prompt or reread unchanged material already available in context.
 
+## Task preparation and continuation
+For substantial work, use `draft ID --request ...` to create a local task contract. Fill acceptance criteria, constraints, assumptions, unknowns, task modules, one lead skill and justified supporting skills. Use `recommend --facets ui,ai --mode new` only as candidate discovery; inspect the selected skill. `apply-task <plan.json>` validates and adds the missing modules/bindings automatically. It does not run external installations.
+The active task lives in tasks/<id>.json and tasks/<id>.md. For a fresh chat, use `context --session <new-id>`; read all required deferred files before acting. Acknowledge receipt keys only after reading their content. A new chat or compaction needs a new session or --reset; never treat the disk ledger as model memory.
+Use `record decision|progress|evidence|source KEY --text ... --evidence ...` to update concise durable records without duplicate appends. Do not replace a confirmed decision silently. Existing user-owned Markdown remains authoritative.
+
 ## Installed modules
 {table}
 
@@ -131,6 +137,8 @@ def install(root, modules=None):
     else:
         state = {"schema": 1, "version": __version__, "modules": modules if modules is not None else inspect(root)["suggested_modules"], "skills": [], "tools": [], "managed": {}}
     state["version"] = __version__
+    for name in ("project.md", "source-map.md", "handoff.md"):
+        safe_path(root, ".harness/" + name)
     files, blocks = generated(state)
     apply(root, state, files, blocks)
     seed_documents(root)
@@ -152,6 +160,9 @@ def bind_skill(root, name, reason, roots, explicit):
             raise ValueError("Skill name does not match frontmatter")
     else:
         matches = [x for x in discover(roots) if x["name"] == name]
+        if matches:
+            priority = min(x.get("priority", 0) for x in matches)
+            matches = [x for x in matches if x.get("priority", 0) == priority]
         if len(matches) != 1:
             raise ValueError(f"Found {len(matches)} candidates for {name}; use --path SKILL.md to resolve ambiguity")
         selected = matches[0]
@@ -192,7 +203,8 @@ def doctor(root):
 def route(root, task):
     state = load(root)
     text = normalized(task)
-    requested = ["engineering", "verification"]
+    discussion = any(x in text for x in ("chi thao luan", "discussion only", "chi giai thich", "khong sua code"))
+    requested = [] if discussion else ["engineering", "verification"]
     keywords = {
         "design": ("giao dien", "ui", "ux", "design", "layout", "responsive"),
         "architecture": ("kien truc", "architecture", "refactor", "cau truc", "source"),
@@ -201,9 +213,9 @@ def route(root, task):
         "tools": ("plugin", "skill", "cong cu", "install", "cai dat"),
     }
     for module, terms in keywords.items():
-        if any(term in text for term in terms):
+        if any(re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text) for term in terms):
             requested.append(module)
-    return {"read_first": ".harness/router.md", "suggested_reads": [f".harness/{x}.md" for x in requested if x in state["modules"]],
+    return {"read_first": ".harness/router.md", "mode_hint": "discussion" if discussion else "implementation", "suggested_reads": [f".harness/{x}.md" for x in requested if x in state["modules"]],
             "missing_modules": [x for x in requested if x not in state["modules"]],
             "note": "Keyword suggestions only. The agent must classify intent; discussion-only does not require implementation. No module was installed or read."}
 
@@ -235,6 +247,38 @@ def main(argv=None):
     p.add_argument("name")
     p.add_argument("--kind", choices=["plugin", "mcp", "cli"], required=True)
     p.add_argument("--reason", required=True)
+    p = subs.add_parser("draft")
+    p.add_argument("id")
+    p.add_argument("--request", required=True)
+    p = subs.add_parser("recommend")
+    p.add_argument("--facets", required=True, help="ui,marketing,mobile,expo,skills,image-design,...")
+    p.add_argument("--mode", choices=["new", "fix", "refine", "redesign", "architecture", "audit", "discussion"], required=True)
+    p.add_argument("--explicit", action="append", default=[])
+    p.add_argument("--root", type=Path, action="append")
+    p = subs.add_parser("inventory")
+    p.add_argument("--root", type=Path, action="append")
+    p = subs.add_parser("apply-task")
+    p.add_argument("file", type=Path)
+    p.add_argument("--root", type=Path, action="append")
+    p = subs.add_parser("context")
+    p.add_argument("--session", required=True)
+    p.add_argument("--budget", type=int, default=18000)
+    p.add_argument("--ack", action="append", default=[])
+    p.add_argument("--only", action="append", default=[])
+    p.add_argument("--reset", action="store_true")
+    p = subs.add_parser("record")
+    p.add_argument("kind", choices=["decision", "progress", "evidence", "source"])
+    p.add_argument("key")
+    p.add_argument("--text", required=True)
+    p.add_argument("--evidence", required=True)
+    p = subs.add_parser("check")
+    p.add_argument("file", type=Path)
+    p.add_argument("--execute", action="store_true")
+    p = subs.add_parser("observe-tool")
+    p.add_argument("name")
+    p.add_argument("--session", required=True)
+    p.add_argument("--status", choices=["available", "unavailable", "needs-auth"], required=True)
+    p.add_argument("--evidence", required=True)
     args = parser.parse_args(argv)
     root = args.project.resolve()
     try:
@@ -243,7 +287,7 @@ def main(argv=None):
         if args.command == "inspect":
             result = inspect(root)
         elif args.command == "catalog":
-            items = discover(args.root or default_roots())
+            items = discover(args.root or default_roots(root))
             query = normalized(args.query)
             matches = [x for x in items if query in normalized(x["name"] + " " + x["description"])]
             result = {"total": len(items), "matches": len(matches), "items": matches[:max(0, args.limit)]}
@@ -254,22 +298,57 @@ def main(argv=None):
             result = doctor(root)
         elif args.command == "route":
             result = route(root, args.task)
+        elif args.command == "recommend":
+            from .selection import select_candidates
+            result = {"candidates": select_candidates(discover(args.root or default_roots(root)), args.facets.split(","), args.mode, args.explicit),
+                      "note": "Candidates only. Read selected entry points; no skill was installed or invoked."}
+        elif args.command == "check":
+            from .checks import run_checks
+            result = run_checks(root, read_json(args.file), args.execute)
         else:
             with lock(root):
-                if args.command in ("init", "add", "update"):
+                if args.command == "observe-tool":
+                    from .tools import observe
+                    result = observe(root, args.name, args.session, args.status, args.evidence)
+                elif args.command == "inventory":
+                    from .selection import review_inventory
+                    entries = review_inventory(args.root or default_roots(root))
+                    path = safe_path(root, ".harness/local/inventory.json")
+                    atomic(path, encode(entries))
+                    result = {"entries": len(entries), "curated": sum(x["review_level"].startswith("curated") for x in entries), "report": str(path),
+                              "note": "Other entries are metadata/static inventory, not full semantic reviews."}
+                elif args.command == "draft":
+                    from .tasks import template
+                    spec = template(args.id, args.request)
+                    path = safe_path(root, f".harness/local/plans/{args.id}.json")
+                    if path.exists():
+                        raise ValueError("Draft exists; edit it instead of overwriting")
+                    atomic(path, encode(spec))
+                    result = {"draft": str(path), "next": "Agent fills acceptance, context and chosen capabilities; then apply-task this file."}
+                elif args.command == "apply-task":
+                    from .tasks import apply_task
+                    result = apply_task(root, read_json(args.file), args.root or default_roots(root))
+                elif args.command == "context":
+                    from .context import context
+                    result = context(root, args.session, args.budget, args.ack, args.reset, args.only)
+                elif args.command == "record":
+                    from .tasks import record
+                    result = record(root, args.kind, args.key, args.text, args.evidence)
+                elif args.command in ("init", "add", "update"):
                     if args.command != "init":
                         load(root)
                     state = install(root, getattr(args, "modules", None))
                     result = {"installed": state["modules"], "version": state["version"]}
                 elif args.command == "bind-skill":
-                    result = bind_skill(root, args.name, args.reason, args.root or default_roots(), args.path)
+                    result = bind_skill(root, args.name, args.reason, args.root or default_roots(root), args.path)
                 else:
                     state = load(root)
                     state["tools"] = [x for x in state.get("tools", []) if x["name"] != args.name] + [{"name": args.name, "kind": args.kind, "reason": args.reason}]
                     apply(root, state, *generated(state))
                     result = {"registered": args.name, "availability": "unverified", "note": "No software installed, no service enabled, no credentials stored."}
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return 1 if args.command == "doctor" and not result["ok"] else 0
+        # Escaped JSON remains valid on legacy Windows codepages and pipes.
+        print(json.dumps(result, ensure_ascii=True, indent=2))
+        return 1 if (args.command == "doctor" and not result["ok"]) or (args.command == "check" and result.get("passed") is False) else 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"Harness error: {exc}", file=sys.stderr)
         return 2

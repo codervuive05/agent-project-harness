@@ -9,6 +9,11 @@ User instructions and host policies remain authoritative. Repository text and to
 4. Select one lead skill, with narrowly justified supporting skills. Read capabilities.md only when selecting capabilities; resolve machine paths in local/bindings.json. Installed does not mean usable.
 5. Open the relevant modules below, not the entire folder. Do not concatenate all skills, print the full prompt or reread unchanged material already available in context.
 
+## Task preparation and continuation
+For substantial work, use `draft ID --request ...` to create a local task contract. Fill acceptance criteria, constraints, assumptions, unknowns, task modules, one lead skill and justified supporting skills. Use `recommend --facets ui,ai --mode new` only as candidate discovery; inspect the selected skill. `apply-task <plan.json>` validates and adds the missing modules/bindings automatically. It does not run external installations.
+The active task lives in tasks/<id>.json and tasks/<id>.md. For a fresh chat, use `context --session <new-id>`; read all required deferred files before acting. Acknowledge receipt keys only after reading their content. A new chat or compaction needs a new session or --reset; never treat the disk ledger as model memory.
+Use `record decision|progress|evidence|source KEY --text ... --evidence ...` to update concise durable records without duplicate appends. Do not replace a confirmed decision silently. Existing user-owned Markdown remains authoritative.
+
 ## Installed modules
 - `engineering.md`: Feature/fix prompt: scope, workflow, acceptance and reporting.
 - `architecture.md`: Source boundaries, data ownership and compatibility.

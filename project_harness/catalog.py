@@ -4,10 +4,11 @@ import re
 from pathlib import Path
 
 
-def default_roots():
+def default_roots(project=None):
     home = Path.home()
     codex = Path(os.environ.get("CODEX_HOME", home / ".codex"))
-    roots = [codex / "skills", home / ".agents/skills"]
+    roots = ([project / ".agents/skills", project / ".codex/skills", project / ".claude/skills"] if project else [])
+    roots += [codex / "skills", home / ".agents/skills"]
     # Inspect only explicit skill subfolders, not plugin account/config files.
     cache = codex / "plugins/cache"
     if cache.is_dir():
@@ -28,7 +29,7 @@ def metadata(path):
             if sum(map(len, lines)) > 32768:
                 raise ValueError(f"Oversized skill metadata: {path}")
     result = {}
-    for key in ("name", "description"):
+    for key in ("name", "description", "disable-model-invocation"):
         for index, line in enumerate(lines):
             if line.startswith(key + ":"):
                 value = line.split(":", 1)[1].strip()
@@ -41,12 +42,13 @@ def metadata(path):
                     value = " ".join(tail)
                 result[key] = value.strip("\"'")
                 break
-    return {"name": result.get("name", path.parent.name), "description": result.get("description", "")[:800]}
+    return {"name": result.get("name", path.parent.name), "description": result.get("description", "")[:800],
+            "user_only": result.get("disable-model-invocation", "false").lower() == "true"}
 
 
 def discover(roots):
     items, seen = [], set()
-    for root in roots:
+    for priority, root in enumerate(roots):
         if not root.is_dir():
             continue
         for directory, dirs, files in os.walk(root, followlinks=False):
@@ -61,6 +63,7 @@ def discover(roots):
             try:
                 item = metadata(path)
                 item["path"] = str(path.resolve())
+                item["priority"] = priority
                 items.append(item)
             except (OSError, UnicodeError, ValueError):
                 continue
