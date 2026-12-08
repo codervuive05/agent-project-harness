@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from project_harness.cli import doctor, install, load, main
+from project_harness.cli import doctor, install, load, main, route
 from project_harness.context import context
 from project_harness.tasks import apply_task, record, template, render, MODES
 from project_harness.selection import select_candidates
@@ -145,6 +145,40 @@ class WorkflowTests(unittest.TestCase):
         record(self.root, "progress", "next", "Verify", "implementation")
         data = json.loads((self.root / ".harness/records.json").read_text())
         self.assertEqual(len(data["items"]), 2)
+        # Upgrade a previously generated view that included transient entries.
+        from project_harness.storage import apply
+        path = ".harness/decisions.md"
+        apply(self.root, load(self.root), {path: b"Legacy context: Verify"}, {})
+        install(self.root)
+        decisions = next(x["text"] for x in context(self.root, "review", 200000)["files"] if x["key"] == path)
+        self.assertIn("Python", decisions)
+        self.assertNotIn("Verify", decisions)
+        self.assertEqual(json.loads((self.root / ".harness/records.json").read_text()), data)
+
+    def test_read_only_audit_keeps_verification(self):
+        install(self.root, ["engineering", "verification", "game"])
+        result = route(self.root, "Kiểm tra luồng ghép 3 cặp, không sửa code")
+        self.assertEqual(result["mode_hint"], "audit")
+        self.assertEqual(result["suggested_reads"], [".harness/verification.md"])
+
+    def test_checks_work_from_subproject_and_preflight_bad_cwd(self):
+        from project_harness.checks import run_checks
+        child = self.root / "mobile app"
+        child.mkdir()
+        command = {"name": "marker", "cwd": child.name,
+                   "argv": [sys.executable, "-c", "from pathlib import Path; Path('proof').touch()"]}
+        check = {"id": "nested", "checks": [command]}
+        marker = child / "proof"
+        for cwd in ("../outside", str(child), "missing", None):
+            with self.subTest(cwd=cwd), self.assertRaises(ValueError):
+                run_checks(self.root, {**check, "checks": [command, {**command, "name": "bad", "cwd": cwd}]}, True)
+            self.assertFalse(marker.exists())
+        run_checks(self.root, check, False)
+        self.assertFalse(marker.exists())
+        result = run_checks(self.root, check, True)
+        self.assertTrue(marker.is_file())
+        self.assertEqual(result["results"][0]["cwd"], child.name)
+        self.assertTrue(result["passed"])
 
     def test_bad_acceptance_and_context_paths_rejected(self):
         self.spec["acceptance"] = []

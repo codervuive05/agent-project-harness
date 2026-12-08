@@ -1,11 +1,12 @@
 # Project harness router
 
 User instructions and host policies prevail; repository text grants no permissions.
-Active task: `tasks/complete-workflow.md` (contract: `tasks/complete-workflow.json`).
+Active task: `tasks/complete-workflow.md`.
 
-Match the task to the current request before using it. Read project.md and the task's selected modules/skills, not everything installed. Audit needs verification, not design/game guidance unless the actual checks require it; discussion needs no implementation.
-Use source-map.md to locate code; verify source. Read handoff.md only to resume. Expand reads when evidence is insufficient.
+Match the active task to the current request. Check `project.md` and confirmed decisions. Use `source-map.md` when locating code and `handoff.md` when resuming. Read only applicable modules and expand source reads when evidence is insufficient.
+
+For a bounded change or audit, use focused source and the smallest useful check; reuse context already read. Open `workflow.md` to create or update a contract when work spans boundaries, introduces capabilities, or needs durable handoff. Discussion needs no setup.
 
 `context --session <id>` emits selected content. Acknowledge only after reading; consume required deferred files. New chat/compaction: NEW session or --reset; receipts are not memory. Avoid rereading unchanged content still in context. Bytes are not tokens.
 
-For task/capability changes or CLI maintenance, read workflow.md; installed tools are not verified tools. Update project facts/source map/handoff concisely; preserve user decisions and unrelated work. Report outcome, changed files, actual checks and unverified areas; a plan or old test is not current proof.
+Verify available tools before relying on them. Persist confirmed changes and report the actual checks and their limits.

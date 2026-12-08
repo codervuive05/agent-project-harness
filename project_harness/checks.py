@@ -1,6 +1,5 @@
 """Execute explicitly supplied verification commands; never arbitrary plugin setup."""
 from datetime import datetime, timezone
-from pathlib import Path
 import subprocess
 import uuid
 
@@ -14,7 +13,10 @@ def run_checks(root, spec, execute):
     if not isinstance(checks, list) or not checks:
         raise ValueError("A nonempty checks array is required")
     names = set()
+    directories = []
     for item in checks:
+        if not isinstance(item, dict):
+            raise ValueError("Each check must be an object")
         identifier(item.get("name"))
         if item["name"] in names:
             raise ValueError("Duplicate check name")
@@ -25,18 +27,27 @@ def run_checks(root, spec, execute):
         timeout = item.get("timeout", 120)
         if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 0 < timeout <= 600:
             raise ValueError("Check timeout must be greater than zero, at most 600 seconds")
+        cwd = item.get("cwd", ".")
+        if not isinstance(cwd, str) or not cwd.strip():
+            raise ValueError("Check cwd must be a nonempty project-relative directory")
+        directory = safe_path(root, cwd)
+        if not directory.is_dir():
+            raise ValueError(f"Check cwd is not a directory: {cwd}")
+        directories.append(directory)
     if not execute:
         return {"preview": checks, "note": "Inspect commands; --execute runs them with your current permissions. Not a sandbox."}
     results = []
-    for item in checks:
+    for item, directory in zip(checks, directories):
+        outcome = {"name": item["name"], "cwd": directory.relative_to(root).as_posix()}
         try:
             # Keep stdout live; do not automatically store secrets emitted by tools.
-            result = subprocess.run(item["argv"], cwd=root, shell=False, timeout=item.get("timeout", 120))
-            results.append({"name": item["name"], "exit_code": result.returncode, "status": "passed" if result.returncode == 0 else "failed"})
+            result = subprocess.run(item["argv"], cwd=directory, shell=False, timeout=item.get("timeout", 120))
+            outcome.update(exit_code=result.returncode, status="passed" if result.returncode == 0 else "failed")
         except subprocess.TimeoutExpired:
-            results.append({"name": item["name"], "status": "timeout"})
+            outcome["status"] = "timeout"
         except OSError as exc:
-            results.append({"name": item["name"], "status": "error", "error_type": type(exc).__name__})
+            outcome.update(status="error", error_type=type(exc).__name__, errno=exc.errno)
+        results.append(outcome)
     output = {"id": spec["id"], "at": datetime.now(timezone.utc).isoformat(), "results": results,
               "passed": all(x["status"] == "passed" for x in results), "spec_sha256": digest(encode(spec)),
               "scope": "Command outcomes only; not UI/playtest or current-state completion proof."}

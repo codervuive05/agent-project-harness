@@ -6,9 +6,8 @@ from .tasks import active_task, identifier
 from .source import extract
 
 
-def recipe(root):
+def recipe(root, task):
     from .cli import bindings
-    task = active_task(root)
     paths = [".harness/router.md", f".harness/tasks/{task['id']}.md", ".harness/project.md"]
     if (root / ".harness/decisions.md").exists():
         paths.append(".harness/decisions.md")
@@ -56,7 +55,8 @@ def context(root, session, budget, receipts=(), reset=False, only=()):
         if ledger.get("offered", {}).get(key) != value:
             raise ValueError("Receipt was not offered by this session")
         ledger["seen"][key] = value
-    items = recipe(root)
+    task = active_task(root)
+    items = recipe(root, task)
     if only:
         keys = {x["key"] for x in items}
         if not set(only).issubset(keys):
@@ -102,7 +102,7 @@ def context(root, session, budget, receipts=(), reset=False, only=()):
         ledger.setdefault("offered", {})[item["key"]] = sha
     atomic(ledger_path, encode(ledger))
     from .tools import observations
-    return {"session": session, "tool_observations": observations(root, session, active_task(root).get("tools", [])), "files": emitted, "unchanged_acknowledged": unchanged,
+    return {"session": session, "tool_observations": observations(root, session, task.get("tools", [])), "files": emitted, "unchanged_acknowledged": unchanged,
             "deferred": deferred, "missing": missing, "changed_skills_requiring_review": drift,
             "content_bytes_emitted": used, "recipe_bytes": total,
             "note": "Bytes, not tokens. Excerpts are partial: inspect dependencies/expand when insufficient. Never skip required deferred files. Acknowledge only after reading. NEW session or --reset after new chat/compaction; receipts are not memory."}

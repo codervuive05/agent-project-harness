@@ -1,6 +1,6 @@
 # Project Harness
 
-Version 0.3.0: hỗ trợ đọc đoạn source theo dòng và hash toàn file; phát hiện thay đổi trước khi dùng lại đoạn cũ. Giữ router/mẫu nhiệm vụ gọn và workflow bảo trì chỉ đọc khi cần.
+Version 0.4.0 ưu tiên đi thẳng vào việc với các yêu cầu nhỏ, bổ sung luồng kiểm chứng cho web/game/app/kỹ thuật và cho phép chạy lệnh kiểm tra từ từng thư mục con. Context mặc định đưa vào các quyết định đã xác nhận. Tiến độ, bằng chứng và mục tra cứu cũ vẫn ở `records.json` để tìm khi cần. Source theo đoạn vẫn được đối chiếu hash trước khi dùng lại.
 
 CLI thiết lập hướng dẫn cục bộ cho AI coding agent, chọn skill và công cụ theo từng dự án. Thư viện có thể lớn; mỗi dự án chỉ cài phần cần, mỗi nhiệm vụ chỉ đọc phần liên quan.
 
@@ -28,7 +28,7 @@ project-harness --project 'D:\CongViec\MyProject' init --modules engineering,ver
 ## Luồng làm việc
 
 1. AI đọc điểm vào trong AGENTS.md → `.harness/router.md`.
-2. Đọc hồ sơ dự án và module liên quan, áp dụng prompt kỹ thuật phần mềm theo quy mô nhiệm vụ.
+2. Đọc phần hồ sơ và hướng dẫn liên quan. Với sửa nhỏ, kiểm tra phạm vi, đọc source cần thiết và chạy ca tập trung. Dùng hợp đồng khi nhiệm vụ cần phối hợp nhiều phần, bổ sung công cụ hoặc bàn giao qua chat.
 3. Tìm skill qua metadata; đọc skill được chọn rồi bind vào dự án.
 4. Dùng một skill dẫn dắt, đọc hỗ trợ khi cần; kiểm tra công cụ thực sự có sẵn.
 5. Khi thiếu, thêm module/skill đúng nhu cầu; cập nhật quyết định và bàn giao gọn.
@@ -67,14 +67,14 @@ Xem [schema và quy trình cho AI](skills/project-harness/task-workflow.md), [v�
 | `doctor` | Kiểm tra file quản lý, binding, thay đổi skill và một số link tương đối |
 | `update` | Cập nhật hướng dẫn và prompt nhiệm vụ hiện hành từ CLI đang chạy; không tải bản mới qua mạng |
 | `inventory` | Kiểm kê metadata/cấu trúc entry point ra file local; phân biệt policy đã đọc với kiểm kê tĩnh |
-| `recommend --facets ui --mode refine` | Đề xuất ứng viên theo vai trò đã phân tích; báo phụ thuộc thiếu và bản cùng tên |
+| `recommend --facets ui --mode refine --brief` | Đề xuất ứng viên kèm lý do, đường dẫn và vấn đề phát hiện. Bỏ `--brief` để xem thêm mô tả từ catalog |
 | `draft ID --request ...` | Tạo bản nhiệm vụ local để AI điền từ yêu cầu thật |
 | `apply-task <plan.json>` | Kiểm tra hồ sơ, một lead skill, đường dẫn và phụ thuộc; thêm phần cần và tạo prompt nhiệm vụ |
 | `context --session ID` | Trả nội dung chọn lọc, byte budget, receipt và trạng thái công cụ theo phiên |
 | `excerpt PATH --start N --end M --reason ...` | Đọc đoạn source, trả selection để AI thêm vào `read_ranges`; không sửa file |
 | `record decision KEY --text ... --evidence ...` | Ghi quyết định có nguồn; progress/evidence/source cập nhật theo key, không nối vô hạn |
 | `observe-tool NAME --session ID --status available --evidence ...` | Lưu quan sát thực tế của agent; không biến thành quyền hay kết nối vĩnh viễn |
-| `check <checks.json> [--execute]` | Xem hoặc chạy các lệnh kiểm chứng cụ thể, lưu kết quả local; check rỗng bị từ chối |
+| `check <checks.json> [--execute]` | Xem hoặc chạy lệnh kiểm chứng cụ thể. `cwd` tùy chọn tính từ gốc repo; mặc định là `.`. Báo cáo local lưu thư mục và kết quả từng lệnh |
 
 Các module có sẵn: engineering, architecture, design, ai, game, verification, tools. Module Markdown có thể dùng chung nhiều lĩnh vực; project.md chứa quyết định riêng. Khi thiếu workflow chuyên môn, agent có thể tạo project skill theo cơ chế native thay vì chia vụn module vô hạn.
 
@@ -82,7 +82,7 @@ Các module có sẵn: engineering, architecture, design, ai, game, verification
 
 Khi đã xác định khoảng dòng qua tìm kiếm, ghi `path`, `start`, `end`, `reason` vào `read_ranges` và chạy `apply-task PLAN --pin-ranges --session CHAT-ID` để áp dụng và lấy context trong một lệnh. Có thể đặt ngân sách bằng `--budget`. CLI tính hash cho đoạn mới và kiểm tra hash có sẵn. Với `tools`, dùng `cli` cho lệnh terminal, `plugin` hoặc `mcp`. Nếu không cần đăng ký công cụ, để `tools: []`.
 
-`read_files` vẫn đọc toàn file. Trường tùy chọn `read_ranges` chứa các object `{path, start, end, sha256, reason}` do lệnh `excerpt` tạo: dòng bắt đầu/kết thúc tính từ 1, bao gồm hai đầu; hash SHA-256 của toàn file. AI tìm vị trí bằng search, đọc và đánh giá đoạn cùng các dependency cần thiết rồi áp dụng hồ sơ. Không bắt người dùng điền JSON. Không liệt kê trùng file đầy đủ và đoạn, hoặc các đoạn chồng nhau.
+`read_files` vẫn đọc toàn file. Trường tùy chọn `read_ranges` chứa các object `{path, start, end, sha256, reason}` do lệnh `excerpt` tạo: dòng bắt đầu/kết thúc tính từ 1, bao gồm hai đầu; hash SHA-256 của toàn file. AI tìm vị trí bằng search, đọc và đánh giá đoạn cùng các dependency cần thiết rồi áp dụng hồ sơ. Sau khi đã đọc đủ, dùng `apply-task PLAN --pin-ranges` để lưu cho lượt sau mà không phát lại toàn bộ payload trong lượt hiện tại. Không liệt kê trùng file đầy đủ và đoạn, hoặc các đoạn chồng nhau.
 
 Nếu file đổi ở bất kỳ đâu, `context` báo lỗi trước khi dùng lại đoạn, kể cả đã ack; AI phải xem thay đổi và chọn lại phạm vi hoặc đọc toàn file. Không tự cập nhật hash hay âm thầm cắt đoạn ngoài file. Context có path, khoảng dòng, lý do và cờ partial; `--only` nhận key dạng `src/file.js#L10-L30`. File nhỏ hoặc dependency chưa rõ nên đọc đầy đủ. Hướng dẫn AGENTS/SKILL và .harness phải đọc đầy đủ.
 

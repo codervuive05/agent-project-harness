@@ -8,7 +8,7 @@
   "constraints": ["Keep existing stack and palette", "No model training or paid service"],
   "assumptions": [],
   "unknowns": ["Production model provider and validation dataset are outside this fixture"],
-  "modules": ["engineering", "design", "ai", "verification"],
+  "modules": ["engineering", "design", "verification"],
   "skills": [{"name": "ui-ux-pro-max", "role": "lead", "reason": "Focused upload feedback and keyboard UX research"}],
   "tools": [{"name": "browser-automation", "kind": "mcp", "reason": "Exercise real form input and responsive layout"}],
   "read_files": ["scan.html"]

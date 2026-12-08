@@ -6,9 +6,17 @@ Use the absolute launcher in local-install.md, or project-harness if installed. 
 
 Inspect the project and relevant existing decisions. Classify discussion, new feature, bugfix, refinement, redesign, architecture or audit before choosing capabilities. User requirements, source evidence, assumptions and unknowns must remain distinguishable.
 
-Use `recommend --facets ui --mode refine` (or marketing, mobile, expo, skills, game, game-ui, image-design) for reviewed candidates. Use `catalog --query <narrow term>` for other capabilities. `inventory` generates a local static inventory on demand; do not read its entire output into every conversation. Read selected entry points, including prerequisites. Do not select all matches. Skill names can collide: project scope wins; use a local explicit path when ambiguous.
+Use `recommend --facets ui --mode refine --brief` (or marketing, mobile, expo, skills, game, game-ui, image-design) for reviewed candidates. Use `catalog --query <narrow term>` for other capabilities. `inventory` generates a local static inventory on demand. Read selected entry points and prerequisites. Skill names can collide: project scope wins; use a local explicit path when ambiguous.
 
 For broad UI work select a suitable coordinator, for a specific form issue use focused UX guidance, for gameplay use game specialists, and for backend-only tasks avoid design skills. Existing user instructions may require a specific skill. Image-only skills cannot fulfill implementation tasks. A broken suite needs a verified alternative or a separately authorized repair, not silently rewritten global files.
+
+| Work in scope | Load when applicable | Cheapest useful runtime evidence |
+| --- | --- | --- |
+| Browser UI or upload | `design` for visible UX; use one existing browser capability for interaction | Changed user flow and recovery at a relevant viewport, using isolated synthetic data |
+| Game logic or HUD | `game` for gameplay; add `design` only for actual interface work | One live input loop, affected transition and reset; use deterministic state where practical |
+| Native app | Match the confirmed runtime. For Expo/EAS use `expo-overview` and its selected specialist. For another stack use its native guidance | Changed flow on an available target or documented simulator; cover permission, resume or offline only where affected |
+| API, data, CLI or build | `engineering`; add `architecture` when a boundary changes | Start with a focused contract or command check. Cover the relevant failure, retry, migration or compatibility boundary with local fixtures |
+| Model feature | `ai` for model behavior; `design` only for affected UI | Check adapter success and failure independently of model-quality evaluation; use held-out data to support quality claims |
 
 ## 2. Write a concrete contract
 
@@ -44,11 +52,13 @@ After you actually read emitted content, use `--ack '<key>@<sha256>'` for its re
 
 For source excerpts (CLI 0.3.0+), search function locations, then use `excerpt PATH --start N --end M --reason ...`. Add its reviewed `selection` to optional task `read_ranges`, removing the same path from `read_files`. Inspect relevant callers/state/cleanup and expand when insufficient; small files may remain full reads. Excerpts pin the whole-file hash: any source change requires reviewing ranges/dependencies before repinning. The CLI stores excerpt tasks as schema 2 so old versions reject them. Multiple ranges in one file are grouped with line markers; use the exact emitted key for --only. Read project instructions in full. Account for discovery and metadata overhead as well as source bytes.
 
+If you already reviewed the applicable instructions and source, save or apply the contract without requesting that payload again. Pin useful excerpts for a later chat without printing them using `--pin-ranges`. Use `--session` when the caller needs the initial payload now.
+
 ## 4. Work, verify and maintain
 
 Use the selected skills and tools to do the task. Discover the real plugin/MCP interface; do not infer connection from installation. After actual discovery/test, `observe-tool <name> --session <id> --status available|unavailable|needs-auth --evidence "<observed result>"` records a caller observation only for that session. Never include credentials. An unavailable tool may require another workflow; do not manufacture success.
 
-Run project tests through your native terminal or a checks JSON (`id`, nonempty `checks` array; each has `name`, `argv`, optional `timeout`). `check <file>` previews; `check <file> --execute` runs. Use one-shot commands; timeout stops the direct process only, not guaranteed descendants. Never put a server in this command list. UI/game acceptance needs real input and state inspection beyond passing tests.
+Run project tests through your native terminal or a checks JSON (`id`, nonempty `checks` array; each has `name`, `argv`, optional `cwd` relative to the repo root and `timeout`). `check <file>` previews; `check <file> --execute` runs. Use one-shot commands; timeout stops the direct process only, not guaranteed descendants. Use an existing runtime tool to exercise the changed user flow when acceptance depends on interaction.
 
 `record <decision|progress|evidence|source> <key> --text ... --evidence ...` replaces a transient entry by key rather than appending duplicates. A conflicting confirmed decision is rejected: inspect the user's revised intent before recording a distinct superseding decision. Keep records concise and update user-owned project.md/source-map.md/handoff.md only where needed. Do not make new speculative global rules.
 

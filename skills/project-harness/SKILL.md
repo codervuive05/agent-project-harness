@@ -5,7 +5,7 @@ description: Set up or maintain project-local coding guidance, select existing s
 
 # Project harness
 
-For an existing harness, read `.harness/router.md` and only its task-relevant links. Existing user instructions and project conventions take precedence.
+For an existing harness, read `.harness/router.md` and only its task-relevant links. Existing user instructions and project conventions take precedence. For a bounded fix or audit with clear acceptance, work directly from targeted source and the smallest useful check. Reuse context already read. Start a durable task contract when scope crosses boundaries, needs new capabilities, or must resume across chats.
 
 For setup, locate the CLI checkout from `local-install.md` beside this skill when present. Run its inspect command against the intended project, then select the smallest applicable module set. Inspect does not infer the complete business domain. Use the user's actual request and current source to resolve it; do not invent a stack or training requirement. For substantial work, read [task-workflow.md](task-workflow.md) to create and apply a validated task contract, rather than leaving the project with generic templates.
 

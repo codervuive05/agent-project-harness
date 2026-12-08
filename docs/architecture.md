@@ -1,6 +1,6 @@
 # Architecture and source notes
 
-Version 0.2 is a project/task context system with selective installation, not another agent loop.
+Project Harness 0.4 is a project/task context system with selective installation. The active agent owns execution.
 
 ## Ownership
 
@@ -13,7 +13,7 @@ Version 0.2 is a project/task context system with selective installation, not an
 - `selection.py`: reviewed skill-role policies and explainable candidates, with static inventory explicitly distinguished from semantic review.
 - `context.py`: active-task read recipe, byte budget, explicit read receipts and changed-content detection scoped to a caller-chosen chat session.
 - `tools.py`: session-local observations; registration never implies authentication or permanent availability.
-- `checks.py`: preview/execute one-shot verification with explicit exit statuses; no server supervision or tool installation.
+- `checks.py`: preview and execute one-shot verification from validated project-relative working directories, with explicit exit statuses.
 
 The existing agent owns model calls, tool execution, approvals and chat history. A project manifest records installed module IDs and managed hashes. Machine-local bindings are ignored by Git; a portable manifest stores skill names/reasons only. Plugins are recorded as required capabilities, not treated as connected accounts.
 
@@ -33,6 +33,8 @@ Domain inference, a global taxonomy and automatic semantic skill installation we
 
 An installed design suite may coordinate other libraries selectively, while individual taste/redesign skills can contain conflicting aesthetic constraints. The design module therefore chooses a lead, verifies references and preserves project decisions. Names and successful catalog discovery do not prove a suite's sibling paths exist. Doctor detects literal relative SKILL.md links, not every possible instruction or script path.
 
-## Follow-up work requiring evidence
+## Measuring a workflow change
 
-Measure actual agent input/output/cached token usage on comparable tasks before claiming savings. Add routing rules only for demonstrated misses. Consider portable vendoring only with license and dependency preservation; current bindings intentionally avoid copying third-party content. Add full transaction recovery or native runtime adapters only when a real workflow needs them.
+Start with a fresh chat for each arm of the same task, the same source snapshot, model, effort, browser and tool availability. Keep acceptance criteria identical. Run the arms sequentially when resources are constrained. Count runtime-reported usage from the task chats from discovery through setup, implementation, retries and verification. Record cached input, model call count and which criteria actually ran. Exclude the separate monitoring and calculation chat. A fixture context byte count can isolate a prompt change; it does not measure end-to-end token cost or replace the task checks.
+
+Use demonstrated misses to refine routing. Keep external skills with their owners and verify licenses before any portable vendoring. Add native runtime adapters when a real host workflow requires one.

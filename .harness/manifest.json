@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "modules": [
     "engineering",
     "architecture",
@@ -16,7 +16,7 @@
   "tools": [],
   "managed": {
     ".harness/router.md": {
-      "sha256": "d5ceb4aa094852ff015213903decee95ccd26080ca73e07939456fa4052bff4c",
+      "sha256": "75c1349c925ecc6e2da585c2cbb265348d141d68ed30a0db212801ab89c12e80",
       "kind": "file"
     },
     ".harness/engineering.md": {
@@ -28,7 +28,7 @@
       "kind": "file"
     },
     ".harness/verification.md": {
-      "sha256": "c306867de1fa261358464772f3ef8bad03da8e087a1eaf8069e6ac759377f1d1",
+      "sha256": "7b85f7a788ff898df5a26b1f5337a5f21ff86e7b78bf6d5147300636f87a8c96",
       "kind": "file"
     },
     ".harness/tools.md": {
@@ -56,7 +56,7 @@
       "kind": "file"
     },
     ".harness/workflow.md": {
-      "sha256": "c7e0be88b719a08783c1a1931370f89b8c4a661bf9479230d1b032c18c505d7d",
+      "sha256": "4b9d12cada0a6fcb92f8bb358731798825c601b907fb766166809b624de44ef5",
       "kind": "file"
     }
   },

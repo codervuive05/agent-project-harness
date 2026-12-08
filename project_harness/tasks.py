@@ -71,9 +71,10 @@ def template(task_id, request):
 
 
 def resolve_skills(spec, roots):
-    catalog = discover(roots)
+    selections = spec.get("skills", [])
+    catalog = discover(roots) if any(not item.get("path") for item in selections) else []
     chosen = []
-    for selection in spec.get("skills", []):
+    for selection in selections:
         name = selection["name"]
         if selection.get("path"):
             path = Path(selection["path"]).resolve()
@@ -164,6 +165,14 @@ def active_task(root):
     return validate(read_json(safe_path(root, f".harness/tasks/{name}.json")), root)
 
 
+def render_decisions(data):
+    body = "# Confirmed project decisions\n\n"
+    for name, item in data["items"].items():
+        if item["kind"] == "decision":
+            body += f"## {name}\n{item['text']}\n\nSource/evidence: {item['evidence']}\n\n"
+    return body.encode("utf-8")
+
+
 def record(root, category, key, text, evidence):
     if category not in ("decision", "progress", "evidence", "source"):
         raise ValueError("Unsupported record kind")
@@ -185,8 +194,5 @@ def record(root, category, key, text, evidence):
     # Keep user-owned docs intact; this generated view has conflict hashes.
     from .cli import load
     state = load(root)
-    body = "# Recorded project context\n\n"
-    for name, item in data["items"].items():
-        body += f"## {name}\n{item['text']}\n\nSource/evidence: {item['evidence']}\n\n"
-    apply(root, state, {".harness/records.json": encode(data), ".harness/decisions.md": body.encode()}, {})
+    apply(root, state, {".harness/records.json": encode(data), ".harness/decisions.md": render_decisions(data)}, {})
     return {"changed": True, "key": item_id}

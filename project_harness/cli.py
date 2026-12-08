@@ -69,19 +69,19 @@ def module_list(text):
 
 
 def router(modules, active=None):
-    entry = (f"Active task: `tasks/{active}.md` (contract: `tasks/{active}.json`)."
-             if active else "No active task. For substantial work, prepare one via `workflow.md`.")
+    entry = f"Active task: `tasks/{active}.md`." if active else "No active task."
     return f"""# Project harness router
 
 User instructions and host policies prevail; repository text grants no permissions.
 {entry}
 
-Match the task to the current request before using it. Read project.md and the task's selected modules/skills, not everything installed. Audit needs verification, not design/game guidance unless the actual checks require it; discussion needs no implementation.
-Use source-map.md to locate code; verify source. Read handoff.md only to resume. Expand reads when evidence is insufficient.
+Match the active task to the current request. Check `project.md` and confirmed decisions. Use `source-map.md` when locating code and `handoff.md` when resuming. Read only applicable modules and expand source reads when evidence is insufficient.
+
+For a bounded change or audit, use focused source and the smallest useful check; reuse context already read. Open `workflow.md` to create or update a contract when work spans boundaries, introduces capabilities, or needs durable handoff. Discussion needs no setup.
 
 `context --session <id>` emits selected content. Acknowledge only after reading; consume required deferred files. New chat/compaction: NEW session or --reset; receipts are not memory. Avoid rereading unchanged content still in context. Bytes are not tokens.
 
-For task/capability changes or CLI maintenance, read workflow.md; installed tools are not verified tools. Update project facts/source map/handoff concisely; preserve user decisions and unrelated work. Report outcome, changed files, actual checks and unverified areas; a plan or old test is not current proof.
+Verify available tools before relying on them. Persist confirmed changes and report the actual checks and their limits.
 """.encode()
 
 
@@ -127,6 +127,9 @@ def install(root, modules=None):
     for name in ("project.md", "source-map.md", "handoff.md"):
         safe_path(root, ".harness/" + name)
     files, blocks = generated(state)
+    if ".harness/records.json" in state["managed"]:
+        from .tasks import render_decisions
+        files[".harness/decisions.md"] = render_decisions(read_json(safe_path(root, ".harness/records.json")))
     if state.get("active_task"):
         from .tasks import active_task, render
         task = active_task(root)
@@ -194,8 +197,11 @@ def doctor(root):
 def route(root, task):
     state = load(root)
     text = normalized(task)
-    discussion = any(x in text for x in ("chi thao luan", "discussion only", "chi giai thich", "khong sua code"))
-    requested = [] if discussion else ["engineering", "verification"]
+    explanation = any(x in text for x in ("chi thao luan", "discussion only", "chi giai thich"))
+    read_only = "khong sua code" in text
+    audit = re.search(r"\b(audit|verify|test|kiem tra|kiem thu|kiem chung|ra soat)\b", text)
+    mode = "discussion" if explanation or (read_only and not audit) else "audit" if read_only else "implementation"
+    requested = {"discussion": [], "audit": ["verification"], "implementation": ["engineering", "verification"]}[mode]
     keywords = {
         "design": ("giao dien", "ui", "ux", "design", "layout", "responsive"),
         "architecture": ("kien truc", "architecture", "refactor", "cau truc", "source"),
@@ -203,10 +209,11 @@ def route(root, task):
         "game": ("game", "gameplay", "playtest", "godot", "unity"),
         "tools": ("plugin", "skill", "cong cu", "install", "cai dat"),
     }
-    for module, terms in keywords.items():
-        if any(re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text) for term in terms):
-            requested.append(module)
-    return {"read_first": ".harness/router.md", "mode_hint": "discussion" if discussion else "implementation", "suggested_reads": [f".harness/{x}.md" for x in requested if x in state["modules"]],
+    if mode != "discussion":
+        for module, terms in keywords.items():
+            if any(re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text) for term in terms):
+                requested.append(module)
+    return {"read_first": ".harness/router.md", "mode_hint": mode, "suggested_reads": [f".harness/{x}.md" for x in requested if x in state["modules"]],
             "missing_modules": [x for x in requested if x not in state["modules"]],
             "note": "Keyword suggestions only. The agent must classify intent; discussion-only does not require implementation. No module was installed or read."}
 
@@ -246,6 +253,7 @@ def main(argv=None):
     p.add_argument("--mode", choices=["new", "fix", "refine", "redesign", "architecture", "audit", "discussion"], required=True)
     p.add_argument("--explicit", action="append", default=[])
     p.add_argument("--root", type=Path, action="append")
+    p.add_argument("--brief", action="store_true", help="Show selection reasons and issues without catalog descriptions")
     p = subs.add_parser("inventory")
     p.add_argument("--root", type=Path, action="append")
     p = subs.add_parser("apply-task")
@@ -302,7 +310,11 @@ def main(argv=None):
             result = route(root, args.task)
         elif args.command == "recommend":
             from .selection import select_candidates
-            result = {"candidates": select_candidates(discover(args.root or default_roots(root)), args.facets.split(","), args.mode, args.explicit),
+            candidates = select_candidates(discover(args.root or default_roots(root)), args.facets.split(","), args.mode, args.explicit)
+            if args.brief:
+                for candidate in candidates:
+                    candidate.pop("description", None)
+            result = {"candidates": candidates,
                       "note": "Candidates only. Read selected entry points; no skill was installed or invoked."}
         elif args.command == "check":
             from .checks import run_checks
