@@ -10,6 +10,19 @@ build/
 skills/project-harness/local-install.md
 .playwright-mcp/
 
+# Local skill installs, generated reports and benchmark scratch data.
+/.repo-route/local/
+/.bench-tmp/
+/.audit-tmp/
+/benchmark-runs/
+/repo-onboarding-task-routing-*.zip
+
+# Local test and coverage outputs.
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
 <!-- project-harness:start -->
 .harness/local/
 .harness/lock

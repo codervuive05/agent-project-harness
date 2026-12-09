@@ -1,5 +1,74 @@
 # Project Harness
 
+## Repo Onboarding & Task Routing 1.0.0
+
+**VI** · Khi đổi chat giữa chừng, agent mới thường phải tìm lại quy tắc dự án, source đã sửa và lệnh test. Skill này giúp Codex, Claude Code và Gemini/Antigravity đọc đúng hướng dẫn của repo, tìm phần code liên quan và để lại một ghi chú có kết quả kiểm chứng để phiên sau tiếp tục.
+
+**EN** · Switching chats mid-project can mean rediscovering repository rules, changed code, and test commands. This skill helps Codex, Claude Code, and Gemini/Antigravity find the relevant instructions and code, then leave a task note with verification results for the next chat.
+
+**VI** · Gói Markdown này chạy bằng công cụ sẵn có của agent. Bạn có thể cài riêng skill. Project Harness CLI là tùy chọn cho những dự án muốn dùng bộ lệnh quản lý context và kiểm chứng.
+
+**EN** · This Markdown package uses your agent's existing tools. You can install the skill on its own. The Project Harness CLI is optional for projects that want its context and verification commands.
+
+### Cài đặt cho mọi dự án / Install for all projects
+
+**VI** · Tải ZIP từ [Release 1.0.0](https://github.com/codervuive05/project-harness/releases/tag/skill-v1.0.0), giải nén vào một thư mục tên `repo-onboarding-task-routing` rồi chép cả thư mục vào vị trí của agent bên dưới. Nếu dùng Git, chạy lệnh dưới đây rồi lấy thư mục `project-harness-1.0.0/skills/repo-onboarding-task-routing/`.
+
+**EN** · Download the ZIP from [Release 1.0.0](https://github.com/codervuive05/project-harness/releases/tag/skill-v1.0.0), extract it into a folder named `repo-onboarding-task-routing`, and copy that folder to your agent's skill directory below. Git users can run this command and copy `project-harness-1.0.0/skills/repo-onboarding-task-routing/`.
+
+```bash
+git clone --branch skill-v1.0.0 https://github.com/codervuive05/project-harness.git project-harness-1.0.0
+```
+
+| Agent | Thư mục cấp tài khoản / User skill directory |
+| --- | --- |
+| Codex | `~/.agents/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| Gemini CLI | `~/.gemini/skills/` hoặc / or `~/.agents/skills/` |
+| Google Antigravity | `~/.gemini/config/skills/` |
+
+**VI** · Trên Windows, `~` là `%USERPROFILE%`. Tạo thư mục đích nếu chưa có. Kiểm tra `SKILL.md` và thư mục `references/` nằm ngay trong `repo-onboarding-task-routing/`, rồi mở chat mới ở repo bạn muốn làm việc. Nếu đã có bản cũ, lưu bản đó ở ngoài thư mục skill trước khi thay để agent chỉ thấy một bản.
+
+**EN** · On Windows, `~` is `%USERPROFILE%`. Create the destination if needed. Make sure `SKILL.md` and the `references/` folder are directly inside `repo-onboarding-task-routing/`, then start a new chat in your project. If you have an older version, back it up outside the skill directory before replacing it so the agent finds one copy.
+
+### Thử trên một dự án / Try it on a project
+
+**VI** · Bắt đầu bằng một tác vụ đủ nhỏ để kiểm tra được. Ví dụ, nhờ agent rà một luồng đang lỗi, báo cụ thể kết quả rồi để lại bước tiếp theo.
+
+**EN** · Start with a task small enough to verify. For example, ask the agent to investigate a failing flow, report what it observed, and leave the next step.
+
+> **VI** · Dùng `repo-onboarding-task-routing` để đọc quy tắc của repo, tìm source và test liên quan đến lỗi tôi mô tả. Chạy kiểm tra phù hợp, ghi rõ kết quả và phần chưa kiểm tra, rồi để lại một ghi chú bàn giao. Chỉ sửa code nếu tôi yêu cầu.
+
+> **EN** · Use `repo-onboarding-task-routing` to read the repo rules and locate the code and tests for the issue I describe. Run the relevant checks, record the results and gaps, and leave one handoff note. Edit code only if I ask.
+
+> **VI** · Trong chat mới: Dùng `repo-onboarding-task-routing` để đọc ghi chú bàn giao của tác vụ này. So sánh với source hiện tại, kiểm tra lại phần bị ảnh hưởng và tiếp tục bước còn mở.
+
+> **EN** · In a new chat: Use `repo-onboarding-task-routing` to read the handoff note for this task. Compare it with the current source, rerun the affected checks, and pick up the next open step.
+
+### Kết quả thử và phản hồi / Pilot results and feedback
+
+<!-- skill-release-notes:start -->
+**VI** · Repo Onboarding & Task Routing 1.0.0 giúp agent tìm đúng quy tắc, source và kiểm thử của dự án, rồi để lại một ghi chú đủ để chat mới tiếp tục. Trong bài thử ba lượt trên một repo Python giả lập gồm 8 module, workflow của bản này đạt 25/25 nhóm kiểm tra cuối và 2/2 lần bàn giao sang agent mới.
+
+**EN** · Repo Onboarding & Task Routing 1.0.0 helps coding agents find the relevant project rules, code, and tests, then leave one task note for the next chat. In a three-round pilot on a synthetic eight-module Python repo, this workflow passed all 25 final check groups and both fresh-agent handoffs.
+
+**VI** · Thử skill trên một repo của bạn. Nếu thấy hữu ích, hãy [star dự án](https://github.com/codervuive05/project-harness) để theo dõi. Bạn có thể [fork repo](https://github.com/codervuive05/project-harness/fork) để thử thay đổi trên bản riêng và [gửi phản hồi](https://github.com/codervuive05/project-harness/issues/new) kèm tên agent, phiên bản và bước tái hiện.
+
+**EN** · Try the skill on one of your repositories. If it helps, [star the project](https://github.com/codervuive05/project-harness) to follow it. You can [fork the repo](https://github.com/codervuive05/project-harness/fork) to experiment on your own copy and [share feedback](https://github.com/codervuive05/project-harness/issues/new) with your agent name, version, and steps to reproduce.
+<!-- skill-release-notes:end -->
+
+**VI** · Bài thử trên đo một workflow cụ thể. Hiệu quả trên repo khác phụ thuộc vào nhiệm vụ, model và công cụ kiểm thử.
+
+**EN** · The pilot measured one workflow. Results on other repositories depend on the task, model, and available checks.
+
+### File nào đưa lên Git / What belongs in Git
+
+**VI** · Commit source, test, tài liệu dùng chung, `AGENTS.md`, cấu hình tái lập và các ghi chú dự án đã rà nội dung. Giữ bản cài cá nhân, đường dẫn máy, log thô, phiên chạy, dữ liệu kiểm thử tạm, secret và gói build ở local. Đặt dữ liệu riêng của harness trong `.harness/local/` hoặc `.repo-route/local/`. ZIP phát hành nằm trong mục Assets của GitHub Release.
+
+**EN** · Commit source, tests, shared documentation, `AGENTS.md`, reproducible configuration, and reviewed project notes. Keep personal installs, machine paths, raw logs, sessions, temporary fixtures, secrets, and build packages local. Put private harness files in `.harness/local/` or `.repo-route/local/`. The release ZIP belongs in the GitHub Release assets.
+
+## Project Harness CLI
+
 Version 0.5.0 sửa việc dừng tiến trình con, giữ phân vai skill trong context, kiểm tra boolean gọi skill và kiểm tra nơi lưu báo cáo trước khi chạy lệnh. Bổ sung mẫu bằng chứng theo tiêu chí, hồ sơ game tùy chọn và lệnh đọc bản bàn giao. Context vẫn nạp có chọn lọc; source theo đoạn vẫn được đối chiếu hash trước khi dùng lại.
 
 CLI thiết lập hướng dẫn cục bộ cho AI coding agent, chọn skill và công cụ theo từng dự án. Thư viện có thể lớn; mỗi dự án chỉ cài phần cần, mỗi nhiệm vụ chỉ đọc phần liên quan.
@@ -120,8 +189,6 @@ Trước bàn giao, cập nhật `.harness/handoff.md` với việc đã làm, f
 Thư viện màu và font cá nhân, nếu có, nằm tại `.harness/local/design-library.md` của checkout chứa `harness.py`. Khi dự án cần quyết định màu, AI tự tra vài mục theo tên, sắc thái hoặc mục đích rồi kiểm tra độ phù hợp. Nếu chọn màu mới và đã kiểm tra khi áp dụng, AI bổ sung HEX, vai trò và bối cảnh vào thư viện sau khi loại trùng. Danh mục cục bộ chỉ được tra theo nhu cầu.
 
 Thư mục `skills/project-harness/` là skill native có thể cài vào thư mục skill của agent. Để tránh phụ thuộc PATH, có thể thêm `local-install.md` bên cạnh với đường dẫn checkout và lệnh chạy local. Không đưa đường dẫn cá nhân đó lên Git. Skill này giúp discovery; AGENTS.md trong từng dự án là điểm vào bền vững khi host đọc nó. Host khác có thể cần adapter riêng; bản đầu không sửa cấu hình Claude/Gemini tự động.
-
-[Repo Onboarding & Task Routing 1.0.0](skills/repo-onboarding-task-routing/SKILL.md) là skill Markdown độc lập cho Codex, Claude Code và Gemini/Antigravity. Sao chép cả thư mục `skills/repo-onboarding-task-routing/` vào thư mục skill của agent. Skill mặc định gom kết quả kiểm chứng và bước tiếp theo vào một ghi chú, giữ bằng chứng cũ và nạp tài liệu tham khảo theo tình huống. Skill không cần cài Project Harness CLI và có version riêng.
 
 Các bản sửa sau khi phát hành CLI 0.5.0: parser nhận đúng `disable-model-invocation: true` có chú thích cuối dòng. `context --reset` yêu cầu xác minh lại công cụ, đồng thời giữ bản ghi quan sát trước đó.
 
