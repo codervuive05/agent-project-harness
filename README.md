@@ -121,6 +121,10 @@ Thư viện màu và font cá nhân, nếu có, nằm tại `.harness/local/desi
 
 Thư mục `skills/project-harness/` là skill native có thể cài vào thư mục skill của agent. Để tránh phụ thuộc PATH, có thể thêm `local-install.md` bên cạnh với đường dẫn checkout và lệnh chạy local. Không đưa đường dẫn cá nhân đó lên Git. Skill này giúp discovery; AGENTS.md trong từng dự án là điểm vào bền vững khi host đọc nó. Host khác có thể cần adapter riêng; bản đầu không sửa cấu hình Claude/Gemini tự động.
 
+[Repo Onboarding & Task Routing 1.0.0](skills/repo-onboarding-task-routing/SKILL.md) là skill Markdown độc lập cho Codex, Claude Code và Gemini/Antigravity. Sao chép cả thư mục `skills/repo-onboarding-task-routing/` vào thư mục skill của agent. Skill mặc định gom kết quả kiểm chứng và bước tiếp theo vào một ghi chú, giữ bằng chứng cũ và nạp tài liệu tham khảo theo tình huống. Skill không cần cài Project Harness CLI và có version riêng.
+
+Các bản sửa sau khi phát hành CLI 0.5.0: parser nhận đúng `disable-model-invocation: true` có chú thích cuối dòng. `context --reset` yêu cầu xác minh lại công cụ, đồng thời giữ bản ghi quan sát trước đó.
+
 ## Kiểm chứng
 
 ```powershell

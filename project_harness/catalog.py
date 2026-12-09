@@ -4,6 +4,14 @@ import re
 from pathlib import Path
 
 
+def invocation_flag(value):
+    """Parse the supported boolean scalar; reject ambiguous permission metadata."""
+    match = re.fullmatch(r'''(true|false|"true"|"false"|'true'|'false')(?:\s+#.*)?\s*''', value, re.I)
+    if not match:
+        raise ValueError("disable-model-invocation must be true or false")
+    return match[1].strip("\"'").lower() == "true"
+
+
 def default_roots(project=None):
     home = Path.home()
     codex = Path(os.environ.get("CODEX_HOME", home / ".codex"))
@@ -33,6 +41,9 @@ def metadata(path):
         for index, line in enumerate(lines):
             if line.startswith(key + ":"):
                 value = line.split(":", 1)[1].strip()
+                if key == "disable-model-invocation":
+                    result[key] = invocation_flag(value)
+                    break
                 if value in (">", ">-", "|", "|-"):
                     tail = []
                     for continuation in lines[index + 1:]:
@@ -43,7 +54,7 @@ def metadata(path):
                 result[key] = value.strip("\"'")
                 break
     return {"name": result.get("name", path.parent.name), "description": result.get("description", "")[:800],
-            "user_only": result.get("disable-model-invocation", "false").lower() == "true"}
+            "user_only": result.get("disable-model-invocation", False)}
 
 
 def discover(roots):

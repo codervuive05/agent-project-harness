@@ -16,7 +16,7 @@
   "tools": [],
   "managed": {
     ".harness/router.md": {
-      "sha256": "47f94ef13ff76d4516047a033280a47f1b64e86dc702b8eaed794ffa998e8636",
+      "sha256": "a7499597b36f5fc55d642ab768c9584c6d5461aa2a64c426830aef8e45358704",
       "kind": "file"
     },
     ".harness/engineering.md": {
@@ -66,7 +66,15 @@
     ".harness/tasks/audit-fixes-050.md": {
       "sha256": "61f3b0e70dd104505c0f76a456d0d2eedbeefa605543a165ed2f02ed0f3d43ba",
       "kind": "file"
+    },
+    ".harness/tasks/review-followup.json": {
+      "sha256": "c3a4e59334ee9e7b6af53d46ca962eede8c19ae4e8c38fa61068b64e513e4cb7",
+      "kind": "file"
+    },
+    ".harness/tasks/review-followup.md": {
+      "sha256": "c1423552f764994f61ae747f7696fa266fc63438c08be43c1fa0e3ba73d68f47",
+      "kind": "file"
     }
   },
-  "active_task": "audit-fixes-050"
+  "active_task": "review-followup"
 }

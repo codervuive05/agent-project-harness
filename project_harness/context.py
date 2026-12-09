@@ -1,5 +1,6 @@
 """Session-scoped selective reads with explicit receipts; no hidden model memory."""
 from pathlib import Path
+import uuid
 
 from .storage import atomic, digest, encode, read_json, safe_path
 from .tasks import active_task, identifier
@@ -45,6 +46,8 @@ def context(root, session, budget, receipts=(), reset=False, only=()):
     validate_context_options(session, budget)
     ledger_path = safe_path(root, f".harness/local/sessions/{session}.json")
     ledger = {"schema": 1, "seen": {}} if reset or not ledger_path.exists() else read_json(ledger_path)
+    if reset:
+        ledger["tool_epoch"] = uuid.uuid4().hex
     if ledger.get("schema") != 1:
         raise ValueError("Unsupported context ledger")
     # A receipt is acknowledged only after the caller consumed that exact content.

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "review-followup",
+  "request": "Fix reviewed metadata and session reset issues; improve standalone skill template and clarify pending Agensi version.",
+  "objective": "Fix reviewed metadata and session reset issues; improve standalone skill template and clarify pending Agensi version.",
+  "mode": "fix",
+  "acceptance": [
+    "Commented invocation flags enforce explicit user invocation",
+    "Reset invalidates prior tool observations while retaining their evidence",
+    "Skill template records roles and tool availability",
+    "Listing distinguishes live package from pending update"
+  ],
+  "constraints": [],
+  "assumptions": [],
+  "unknowns": [],
+  "modules": [
+    "engineering",
+    "verification"
+  ],
+  "read_files": [
+    "project_harness/catalog.py",
+    "project_harness/context.py",
+    "project_harness/tools.py"
+  ],
+  "read_ranges": [],
+  "skills": [],
+  "tools": []
+}

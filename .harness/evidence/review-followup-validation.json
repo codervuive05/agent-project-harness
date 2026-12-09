@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-09",
+  "environment": "Windows / Python 3.14",
+  "tests": "51/51 unittest tests passed",
+  "cli_lifecycle": "passed in isolated project using subprocess CLI",
+  "skill": "0.2.0 revised ZIP validated and uploaded; pending Agensi review",
+  "zip_sha256": "9a4ae4f8e63ccc4b538598c93116addca3cfb9e51b6c4c587643e33229c2d27f",
+  "limits": [
+    "No independent fresh-model benchmark",
+    "No POSIX or Python 3.10-3.13 execution"
+  ],
+  "source_changes": [
+    "project_harness/catalog.py",
+    "project_harness/context.py",
+    "project_harness/tools.py",
+    "tests/test_review_fixes.py"
+  ]
+}

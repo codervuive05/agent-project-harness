@@ -4,6 +4,11 @@ from .storage import atomic, encode, read_json, safe_path
 from .tasks import identifier
 
 
+def tool_epoch(root, session):
+    path = safe_path(root, f".harness/local/sessions/{session}.json")
+    return read_json(path).get("tool_epoch") if path.exists() else None
+
+
 def observe(root, name, session, status, evidence):
     from .cli import load
     identifier(session)
@@ -14,6 +19,7 @@ def observe(root, name, session, status, evidence):
     path = safe_path(root, f".harness/local/tool-observations/{session}.json")
     data = read_json(path) if path.exists() else {}
     data[name] = {"status": status, "evidence": evidence, "at": datetime.now(timezone.utc).isoformat(),
+                  "tool_epoch": tool_epoch(root, session),
                   "source": "caller observation; not independently verified by CLI"}
     atomic(path, encode(data))
     return {"name": name, "session": session, **data[name]}
@@ -23,4 +29,6 @@ def observations(root, session, tools):
     identifier(session)
     path = safe_path(root, f".harness/local/tool-observations/{session}.json")
     data = read_json(path) if path.exists() else {}
+    epoch = tool_epoch(root, session)
+    data = {name: item for name, item in data.items() if item.get("tool_epoch") == epoch}
     return [{"name": tool["name"], **data.get(tool["name"], {"status": "unverified", "next": "Discover actual tools/authentication in this runtime before relying on them"})} for tool in tools]

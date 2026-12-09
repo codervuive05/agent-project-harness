@@ -1,3 +1,23 @@
+# Current handoff — 2026-12-09
+
+The standalone `repo-onboarding-task-routing` skill is version 1.0.0 in `skills/repo-onboarding-task-routing/`. Its workflow is the benchmarked 0.2.1 with release metadata updated. The Project Harness CLI version is 0.5.0. Git includes the invocation metadata and stale tool observation fixes. See the CLI regression suite and the historical follow-up below for verification context.
+
+The standalone skill uses one task note by default, retaining checks, actual outcomes, limits and the next action. The controlled three-stage pilot of the same workflow passed 25 final cumulative checks and both fresh-agent handoffs. The pilot used a small synthetic CLI project and did not establish consistent token savings. Agensi submission is separate from this Git release.
+
+## Historical checkpoints
+
+# Latest follow-up: 2026-12-09
+
+Fixed commented invocation flags and reset invalidation of tool observations. Prior tool evidence is retained; new observations bind to the current session epoch. Added 3 regression tests; 51/51 pass on Windows/Python 3.14. Subprocess CLI lifecycle passes. Details: evidence/review-followup-validation.json.
+
+Standalone skill 0.2.0 task template now records lead/support roles, reasons and current tool availability. Revised ZIP uploaded to Agensi and verified pending review; public listing distinguishes approved 0.1.2 from pending 0.2.0, price $10. No fresh-model benchmark or cross-platform validation was performed. Source changes are local and not committed/pushed in this follow-up.
+
+Next: when Agensi approves 0.2.0, refresh the temporary pending-version copy on the listing.
+
+---
+
+## Historical release handoff (superseded status)
+
 # Handoff
 
 ## Current state
