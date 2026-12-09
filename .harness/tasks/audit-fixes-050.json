@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "audit-fixes-050",
+  "request": "Fix all four confirmed review bugs and bring useful AI Harness workflows into Project Harness; verify all tests.",
+  "objective": "Fix all four confirmed review bugs and bring useful AI Harness workflows into Project Harness; verify all tests.",
+  "mode": "fix",
+  "acceptance": [
+    "Timeout and normal exit clean up owned child processes on Windows",
+    "Context preserves skill roles and reasons across sessions and budgets",
+    "Explicit invocation accepts boolean values only",
+    "Report path failures prevent execution; late failures disclose executed results",
+    "Optional evidence and game scaffolds preserve existing user files",
+    "Read-only handoff reports task, notes and evidence without claiming completion",
+    "Full Project Harness and AI Harness test suites pass"
+  ],
+  "constraints": [
+    "Preserve user content and AI Harness source",
+    "No new runtime dependencies",
+    "Keep context selective; no global skill edits"
+  ],
+  "assumptions": [],
+  "unknowns": [
+    "POSIX process group behavior not executed on this Windows host"
+  ],
+  "modules": [
+    "engineering",
+    "architecture",
+    "verification"
+  ],
+  "read_files": [],
+  "read_ranges": [],
+  "skills": [],
+  "tools": []
+}

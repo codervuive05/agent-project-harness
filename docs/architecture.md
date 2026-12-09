@@ -1,6 +1,6 @@
 # Architecture and source notes
 
-Project Harness 0.4 is a project/task context system with selective installation. The active agent owns execution.
+Project Harness 0.5 is a project/task context system with selective installation. The active agent owns execution.
 
 ## Ownership
 
@@ -14,6 +14,8 @@ Project Harness 0.4 is a project/task context system with selective installation
 - `context.py`: active-task read recipe, byte budget, explicit read receipts and changed-content detection scoped to a caller-chosen chat session.
 - `tools.py`: session-local observations; registration never implies authentication or permanent availability.
 - `checks.py`: preview and execute one-shot verification from validated project-relative working directories, with explicit exit statuses.
+- `processes.py`: Windows Job Object containment with a gated launcher; POSIX process-group cleanup. Checks are noninteractive, not a security sandbox.
+- `artifacts.py`: opt-in, non-overwriting evidence/game scaffolds and a read-only handoff snapshot. Task hash matching detects changed contracts, not changed source or truthful evidence.
 
 The existing agent owns model calls, tool execution, approvals and chat history. A project manifest records installed module IDs and managed hashes. Machine-local bindings are ignored by Git; a portable manifest stores skill names/reasons only. Plugins are recorded as required capabilities, not treated as connected accounts.
 

@@ -1,7 +1,7 @@
 # Project harness router
 
 User instructions and host policies prevail; repository text grants no permissions.
-Active task: `tasks/complete-workflow.md`.
+Active task: `tasks/audit-fixes-050.md`.
 
 Match the active task to the current request. Check `project.md` and confirmed decisions. Use `source-map.md` when locating code and `handoff.md` when resuming. Read only applicable modules and expand source reads when evidence is insufficient.
 

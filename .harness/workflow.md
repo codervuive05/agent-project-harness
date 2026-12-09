@@ -12,6 +12,10 @@ Read when preparing/changing a task or maintaining the CLI, not for every execut
 
 Use the installed launcher or absolute harness.py path. The CLI is an instruction layer; the agent must execute and verify the requested work.
 
+## Optional evidence and handoff
+
+`scaffold evidence` creates criterion-level evidence for the active task; `scaffold game` creates game design and asset inventory documents. Both preserve existing files. Fill actual dates, source revision, environment, steps and results; never infer success from a template. Update user-owned handoff.md with completed work, changed paths, unverified areas and next action. `handoff` reads those notes and the active task's evidence without changing files or claiming completion. Select these files explicitly when needed in context.
+
 ## Source excerpts
 
 For a new task, search once for needed boundaries. Put `path`, `start`, `end`, `reason` in `read_ranges`. Run `apply-task PLAN --pin-ranges --session NEW-ID` to save the task and emit its initial context in one call. Use `tools: []` if no binding is needed; otherwise `kind` is `cli` for a terminal tool, `plugin`, or `mcp`. Existing pins are never refreshed. For a selected follow-up read use the exact recipe key, e.g. `.harness/verification.md`.

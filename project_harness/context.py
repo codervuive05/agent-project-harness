@@ -102,7 +102,10 @@ def context(root, session, budget, receipts=(), reset=False, only=()):
         ledger.setdefault("offered", {})[item["key"]] = sha
     atomic(ledger_path, encode(ledger))
     from .tools import observations
-    return {"session": session, "tool_observations": observations(root, session, task.get("tools", [])), "files": emitted, "unchanged_acknowledged": unchanged,
+    return {"session": session,
+            "skill_roles": [{k: x[k] for k in ("name", "role", "reason")} for x in task.get("skills", [])],
+            "required_tools": task.get("tools", []),
+            "tool_observations": observations(root, session, task.get("tools", [])), "files": emitted, "unchanged_acknowledged": unchanged,
             "deferred": deferred, "missing": missing, "changed_skills_requiring_review": drift,
             "content_bytes_emitted": used, "recipe_bytes": total,
             "note": "Bytes, not tokens. Excerpts are partial: inspect dependencies/expand when insufficient. Never skip required deferred files. Acknowledge only after reading. NEW session or --reset after new chat/compaction; receipts are not memory."}

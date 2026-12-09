@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "task": "audit-fixes-050",
+  "task_sha256": "eb0d7b97751f90f9a694f44413a48be0091d275135bd991620a6220b17f89173",
+  "note": "Caller-authored evidence, not independently verified. No credentials.",
+  "criteria": [
+    {
+      "criterion": "Timeout and normal exit clean up owned child processes on Windows",
+      "status": "Ran",
+      "date": "2026-12-09",
+      "source_revision": "Uncommitted 0.5.0 source/tests/config aggregate SHA256 dc07dfe887b2860943c804599ae250e3e3bba0e30ab08028f623820bf1633ecc",
+      "environment": "Windows-11-10.0.26300-SP0; Python 3.14.5",
+      "steps": [
+        "python -m unittest discover -s tests (Project Harness)",
+        "python -m unittest discover -s tests (AI Harness)",
+        "Offline wheel build and independent packaged CLI smoke where applicable"
+      ],
+      "expected": "Timeout and normal exit clean up owned child processes on Windows",
+      "actual": "PASS: actual child started; no child marker after timeout or normal parent exit.",
+      "artifacts": [
+        "tests/test_audit_fixes.py"
+      ]
+    },
+    {
+      "criterion": "Context preserves skill roles and reasons across sessions and budgets",
+      "status": "Ran",
+      "date": "2026-12-09",
+      "source_revision": "Uncommitted 0.5.0 source/tests/config aggregate SHA256 dc07dfe887b2860943c804599ae250e3e3bba0e30ab08028f623820bf1633ecc",
+      "environment": "Windows-11-10.0.26300-SP0; Python 3.14.5",
+      "steps": [
+        "python -m unittest discover -s tests (Project Harness)",
+        "python -m unittest discover -s tests (AI Harness)",
+        "Offline wheel build and independent packaged CLI smoke where applicable"
+      ],
+      "expected": "Context preserves skill roles and reasons across sessions and budgets",
+      "actual": "PASS: roles/reasons and required tools survive small budgets, acknowledgements and a new session ID; task prompt includes roles.",
+      "artifacts": [
+        "tests/test_audit_fixes.py"
+      ]
+    },
+    {
+      "criterion": "Explicit invocation accepts boolean values only",
+      "status": "Ran",
+      "date": "2026-12-09",
+      "source_revision": "Uncommitted 0.5.0 source/tests/config aggregate SHA256 dc07dfe887b2860943c804599ae250e3e3bba0e30ab08028f623820bf1633ecc",
+      "environment": "Windows-11-10.0.26300-SP0; Python 3.14.5",
+      "steps": [
+        "python -m unittest discover -s tests (Project Harness)",
+        "python -m unittest discover -s tests (AI Harness)",
+        "Offline wheel build and independent packaged CLI smoke where applicable"
+      ],
+      "expected": "Explicit invocation accepts boolean values only",
+      "actual": "PASS: non-boolean flags rejected before manifest writes; False cannot activate a user-only skill; True accepted.",
+      "artifacts": [
+        "tests/test_audit_fixes.py"
+      ]
+    },
+    {
+      "criterion": "Report path failures prevent execution; late failures disclose executed results",
+      "status": "Ran",
+      "date": "2026-12-09",
+      "source_revision": "Uncommitted 0.5.0 source/tests/config aggregate SHA256 dc07dfe887b2860943c804599ae250e3e3bba0e30ab08028f623820bf1633ecc",
+      "environment": "Windows-11-10.0.26300-SP0; Python 3.14.5",
+      "steps": [
+        "python -m unittest discover -s tests (Project Harness)",
+        "python -m unittest discover -s tests (AI Harness)",
+        "Offline wheel build and independent packaged CLI smoke where applicable"
+      ],
+      "expected": "Report path failures prevent execution; late failures disclose executed results",
+      "actual": "PASS: conflicting report path prevents command marker; injected final-save error discloses execution and preserves running report.",
+      "artifacts": [
+        "tests/test_audit_fixes.py"
+      ]
+    },
+    {
+      "criterion": "Optional evidence and game scaffolds preserve existing user files",
+      "status": "Ran",
+      "date": "2026-12-09",
+      "source_revision": "Uncommitted 0.5.0 source/tests/config aggregate SHA256 dc07dfe887b2860943c804599ae250e3e3bba0e30ab08028f623820bf1633ecc",
+      "environment": "Windows-11-10.0.26300-SP0; Python 3.14.5",
+      "steps": [
+        "python -m unittest discover -s tests (Project Harness)",
+        "python -m unittest discover -s tests (AI Harness)",
+        "Offline wheel build and independent packaged CLI smoke where applicable"
+      ],
+      "expected": "Optional evidence and game scaffolds preserve existing user files",
+      "actual": "PASS: optional scaffolds preserve existing data; initial criteria Not run; changed task hash is detected; game documents stay out of default context.",
+      "artifacts": [
+        "tests/test_audit_fixes.py"
+      ]
+    },
+    {
+      "criterion": "Read-only handoff reports task, notes and evidence without claiming completion",
+      "status": "Ran",
+      "date": "2026-12-09",
+      "source_revision": "Uncommitted 0.5.0 source/tests/config aggregate SHA256 dc07dfe887b2860943c804599ae250e3e3bba0e30ab08028f623820bf1633ecc",
+      "environment": "Windows-11-10.0.26300-SP0; Python 3.14.5",
+      "steps": [
+        "python -m unittest discover -s tests (Project Harness)",
+        "python -m unittest discover -s tests (AI Harness)",
+        "Offline wheel build and independent packaged CLI smoke where applicable"
+      ],
+      "expected": "Read-only handoff reports task, notes and evidence without claiming completion",
+      "actual": "PASS: handoff CLI returns current task and caller evidence without creating evidence files or claiming success.",
+      "artifacts": [
+        "tests/test_audit_fixes.py"
+      ]
+    },
+    {
+      "criterion": "Full Project Harness and AI Harness test suites pass",
+      "status": "Ran",
+      "date": "2026-12-09",
+      "source_revision": "Uncommitted 0.5.0 source/tests/config aggregate SHA256 dc07dfe887b2860943c804599ae250e3e3bba0e30ab08028f623820bf1633ecc",
+      "environment": "Windows-11-10.0.26300-SP0; Python 3.14.5",
+      "steps": [
+        "python -m unittest discover -s tests (Project Harness)",
+        "python -m unittest discover -s tests (AI Harness)",
+        "Offline wheel build and independent packaged CLI smoke where applicable"
+      ],
+      "expected": "Full Project Harness and AI Harness test suites pass",
+      "actual": "PASS: Project Harness 48/48; AI Harness 7/7. Offline wheel build and independent packaged CLI smoke passed. Doctor and diff whitespace check passed.",
+      "artifacts": [
+        "tests/test_audit_fixes.py"
+      ]
+    }
+  ],
+  "limits": [
+    "POSIX branch and Python 3.10-3.13 not executed on this host.",
+    "Evidence is caller-authored; no independent fresh-model or browser benchmark.",
+    "Temporary test/build ACL failures in sandbox were resolved by approved execution outside sandbox with workspace temp paths."
+  ]
+}

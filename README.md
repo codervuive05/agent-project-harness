@@ -1,6 +1,6 @@
 # Project Harness
 
-Version 0.4.0 ưu tiên đi thẳng vào việc với các yêu cầu nhỏ, bổ sung luồng kiểm chứng cho web/game/app/kỹ thuật và cho phép chạy lệnh kiểm tra từ từng thư mục con. Context mặc định đưa vào các quyết định đã xác nhận. Tiến độ, bằng chứng và mục tra cứu cũ vẫn ở `records.json` để tìm khi cần. Source theo đoạn vẫn được đối chiếu hash trước khi dùng lại.
+Version 0.5.0 sửa việc dừng tiến trình con, giữ phân vai skill trong context, kiểm tra boolean gọi skill và kiểm tra nơi lưu báo cáo trước khi chạy lệnh. Bổ sung mẫu bằng chứng theo tiêu chí, hồ sơ game tùy chọn và lệnh đọc bản bàn giao. Context vẫn nạp có chọn lọc; source theo đoạn vẫn được đối chiếu hash trước khi dùng lại.
 
 CLI thiết lập hướng dẫn cục bộ cho AI coding agent, chọn skill và công cụ theo từng dự án. Thư viện có thể lớn; mỗi dự án chỉ cài phần cần, mỗi nhiệm vụ chỉ đọc phần liên quan.
 
@@ -75,6 +75,9 @@ Xem [schema và quy trình cho AI](skills/project-harness/task-workflow.md), [v�
 | `record decision KEY --text ... --evidence ...` | Ghi quyết định có nguồn; progress/evidence/source cập nhật theo key, không nối vô hạn |
 | `observe-tool NAME --session ID --status available --evidence ...` | Lưu quan sát thực tế của agent; không biến thành quyền hay kết nối vĩnh viễn |
 | `check <checks.json> [--execute]` | Xem hoặc chạy lệnh kiểm chứng cụ thể. `cwd` tùy chọn tính từ gốc repo; mặc định là `.`. Báo cáo local lưu thư mục và kết quả từng lệnh |
+| `scaffold evidence` | Tạo `.harness/evidence/<active-task>.json` với từng tiêu chí ở trạng thái `Not run`; giữ nguyên file đã có |
+| `scaffold game` | Tạo `game-design.md` và `assets.json` trong `.harness` khi cần; không ghi đè |
+| `handoff` | Xuất JSON gồm mục tiêu, tiêu chí, ghi chú bàn giao và bằng chứng của task hiện tại; không sửa file |
 
 Các module có sẵn: engineering, architecture, design, ai, game, verification, tools. Module Markdown có thể dùng chung nhiều lĩnh vực; project.md chứa quyết định riêng. Khi thiếu workflow chuyên môn, agent có thể tạo project skill theo cơ chế native thay vì chia vụn module vô hạn.
 
@@ -100,7 +103,16 @@ Cơ chế này giảm nội dung đưa vào model, không giảm I/O: CLI vẫn 
 - Metadata parser chỉ hỗ trợ name/description scalar và block thông dụng, không phải YAML parser đầy đủ. Catalog không thực thi skill scripts/hooks.
 - Skill cấp dự án ưu tiên hơn toàn cục; trùng tên ở cùng mức cần chọn path rõ ràng. Skill user-only không được apply tự động nếu người dùng chưa gọi nó.
 - Hồ sơ task portable không chứa đường dẫn skill tuyệt đối. Task/decision có thể chứa thông tin dự án do AI ghi: kiểm tra tính riêng tư trước khi commit chúng.
-- `check --execute` chạy code bằng quyền terminal, không phải sandbox. Chỉ dùng lệnh một lần rồi thoát; timeout không bảo đảm dừng toàn bộ tiến trình con. Output đi terminal, không tự sao chép vào report JSON.
+- `check --execute` chạy code bằng quyền terminal, không phải sandbox. Chỉ dùng lệnh một lần rồi thoát, không tương tác qua stdin. Windows dùng Job Object, POSIX dùng process group để dừng tiến trình con khi timeout hoặc lệnh cha kết thúc. POSIX không giữ được tiến trình cố ý tách session; đây không phải ranh giới bảo mật. Output đi terminal, không tự sao chép vào report JSON.
+- Nơi lưu report được thử ghi trước khi chạy. Report `running` có nghĩa lượt chạy chưa ghi nhận kết quả cuối (có thể bị ngắt), không phải đã đạt. Nếu ghi kết quả cuối thất bại, CLI thông báo lệnh đã thực thi và kết quả; không chạy lại mù quáng.
+
+## Bằng chứng và bàn giao
+
+Sau `apply-task`, dùng `scaffold evidence` nếu cần theo dõi nghiệm thu có cấu trúc. Agent điền ngày, phiên bản nguồn, môi trường, bước chạy, kỳ vọng, thực tế và đường dẫn artifact cho từng tiêu chí. Dùng `Ran`, `Source only` hoặc `Not run`; `Ran` chỉ nói đã chạy, kết quả thật nằm ở `actual`. Không ghi credential. File do người dùng/agent sở hữu, CLI không tự xác nhận nội dung.
+
+`scaffold game` được gọi riêng khi có nhu cầu sản xuất game; asset cần nguồn, giấy phép/credit, đường dẫn gốc, đường dẫn đóng gói và trạng thái tích hợp. Các file này không tự đi vào context; thêm vào `read_files` khi nhiệm vụ cần.
+
+Trước bàn giao, cập nhật `.harness/handoff.md` với việc đã làm, file thay đổi, phần chưa kiểm tra và bước tiếp theo, rồi dùng `handoff` để xuất bản đọc. Lệnh không thay thế ghi chú cũ. `evidence_matches_task` chỉ đối chiếu hash hợp đồng task, không chứng minh mã nguồn hiện tại đã được kiểm tra. Khi tiêu chí đổi, giữ bằng chứng cũ và chủ động đối chiếu/bổ sung, không coi report cũ là kết quả mới.
 - `doctor` không chứng minh mọi đường dẫn động, script, account hoặc plugin hoạt động. Kết nối công cụ phải kiểm tra trong runtime.
 
 ## Skill đầu vào cho các chat mới

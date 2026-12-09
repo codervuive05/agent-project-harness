@@ -234,6 +234,9 @@ def main(argv=None):
     subs.add_parser("update")
     subs.add_parser("status")
     subs.add_parser("doctor")
+    subs.add_parser("handoff", help="Read current task, handoff notes and recorded evidence")
+    p = subs.add_parser("scaffold", help="Create optional user-owned workflow documents without overwriting")
+    p.add_argument("kind", choices=["evidence", "game"])
     p = subs.add_parser("route")
     p.add_argument("task")
     p = subs.add_parser("bind-skill")
@@ -306,6 +309,9 @@ def main(argv=None):
             result = {k: v for k, v in state.items() if k != "managed"}
         elif args.command == "doctor":
             result = doctor(root)
+        elif args.command == "handoff":
+            from .artifacts import handoff
+            result = handoff(root)
         elif args.command == "route":
             result = route(root, args.task)
         elif args.command == "recommend":
@@ -321,7 +327,11 @@ def main(argv=None):
             result = run_checks(root, read_json(args.file), args.execute)
         else:
             with lock(root):
-                if args.command == "observe-tool":
+                if args.command == "scaffold":
+                    from .artifacts import scaffold
+                    load(root)
+                    result = scaffold(root, args.kind)
+                elif args.command == "observe-tool":
                     from .tools import observe
                     result = observe(root, args.name, args.session, args.status, args.evidence)
                 elif args.command == "inventory":

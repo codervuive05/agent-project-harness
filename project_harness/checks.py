@@ -5,9 +5,12 @@ import uuid
 
 from .storage import atomic, digest, encode, safe_path
 from .tasks import identifier
+from .processes import run
 
 
 def run_checks(root, spec, execute):
+    if not isinstance(spec, dict):
+        raise ValueError("Check spec must be an object")
     identifier(spec.get("id"))
     checks = spec.get("checks")
     if not isinstance(checks, list) or not checks:
@@ -36,21 +39,29 @@ def run_checks(root, spec, execute):
         directories.append(directory)
     if not execute:
         return {"preview": checks, "note": "Inspect commands; --execute runs them with your current permissions. Not a sandbox."}
+    target = safe_path(root, f".harness/local/checks/{spec['id']}-{uuid.uuid4().hex}.json")
+    output = {"id": spec["id"], "at": datetime.now(timezone.utc).isoformat(), "results": [],
+              "passed": False, "status": "running", "spec_sha256": digest(encode(spec)),
+              "report": str(target),
+              "scope": "Command outcomes only; not UI/playtest or current-state completion proof."}
+    # Prove the actual report can be saved before executing any user command.
+    atomic(target, encode(output))
     results = []
     for item, directory in zip(checks, directories):
         outcome = {"name": item["name"], "cwd": directory.relative_to(root).as_posix()}
         try:
             # Keep stdout live; do not automatically store secrets emitted by tools.
-            result = subprocess.run(item["argv"], cwd=directory, shell=False, timeout=item.get("timeout", 120))
-            outcome.update(exit_code=result.returncode, status="passed" if result.returncode == 0 else "failed")
+            code = run(item["argv"], directory, item.get("timeout", 120), target.parent)
+            outcome.update(exit_code=code, status="passed" if code == 0 else "failed")
         except subprocess.TimeoutExpired:
             outcome["status"] = "timeout"
         except OSError as exc:
             outcome.update(status="error", error_type=type(exc).__name__, errno=exc.errno)
         results.append(outcome)
-    output = {"id": spec["id"], "at": datetime.now(timezone.utc).isoformat(), "results": results,
-              "passed": all(x["status"] == "passed" for x in results), "spec_sha256": digest(encode(spec)),
-              "scope": "Command outcomes only; not UI/playtest or current-state completion proof."}
-    target = safe_path(root, f".harness/local/checks/{spec['id']}-{uuid.uuid4().hex}.json")
-    atomic(target, encode(output))
+    output.update(results=results, passed=all(x["status"] == "passed" for x in results), status="finished")
+    try:
+        atomic(target, encode(output))
+    except OSError as exc:
+        raise ValueError(f"Commands already executed; final report could not be saved ({type(exc).__name__}). "
+                         f"Do not blindly rerun. Outcomes: {encode(results).decode().strip()}") from exc
     return output

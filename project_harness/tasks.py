@@ -50,6 +50,8 @@ def validate(spec, root):
             raise ValueError("Each skill requires name, reason and role")
         if skill["role"] not in ("lead", "support") or skill["name"] in seen:
             raise ValueError("Invalid or duplicate skill selection")
+        if "explicit_invocation" in skill and type(skill["explicit_invocation"]) is not bool:
+            raise ValueError("explicit_invocation must be a boolean")
         seen.add(skill["name"])
     if sum(x["role"] == "lead" for x in skills) > 1:
         raise ValueError("Choose at most one lead skill per task")
@@ -90,7 +92,7 @@ def resolve_skills(spec, roots):
             if len(copies) != 1:
                 raise ValueError(f"Ambiguous skill {name}; specify path in local plan")
             found = copies[0]
-        if found.get("user_only") and not selection.get("explicit_invocation"):
+        if found.get("user_only") and selection.get("explicit_invocation") is not True:
             raise ValueError(f"{name} requires explicit user invocation")
         missing = missing_skill_links(Path(found["path"]))
         if missing:
@@ -114,6 +116,12 @@ def render(spec):
             parts.append(f"## {heading}\n" + "\n".join('- ' + x for x in spec[field]))
     if spec.get('modules'):
         parts.append("Modules: " + ', '.join(f"`{x}.md`" for x in spec['modules']) + '.')
+    if spec.get('skills'):
+        parts.append("## Skill roles\n" + "\n".join(
+            f"- {x['role']}: `{x['name']}` — {x['reason']}" for x in spec['skills']))
+    if spec.get('tools'):
+        parts.append("## Required tools (verify availability)\n" + "\n".join(
+            f"- {x['kind']}: `{x['name']}` — {x['reason']}" for x in spec['tools']))
     return ("\n\n".join(parts) + "\n").encode('utf-8')
 
 

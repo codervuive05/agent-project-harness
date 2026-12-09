@@ -12,5 +12,8 @@
 - `project_harness/context.py`: selective task context, explicit receipts and session reset.
 - `project_harness/tools.py`: session-specific observed tool status.
 - `project_harness/checks.py`: explicit one-shot verification commands.
+- `project_harness/processes.py`: gated Windows Job Object launcher and POSIX process-group cleanup.
+- `project_harness/artifacts.py`: optional evidence/game scaffolds and read-only handoff view.
+- `tests/test_audit_fixes.py`: timeout descendants, skill roles/boolean validation, report failures, preservation and handoff regression tests.
 - `tests/test_workflows.py`: task evolution, context, capability selection and actual CLI subprocess regression.
 - `examples/`: portable task contracts and browser fixtures; `docs/acceptance-2026-12-08.md` records observed acceptance evidence and limits.

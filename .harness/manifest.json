@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "modules": [
     "engineering",
     "architecture",
@@ -16,7 +16,7 @@
   "tools": [],
   "managed": {
     ".harness/router.md": {
-      "sha256": "75c1349c925ecc6e2da585c2cbb265348d141d68ed30a0db212801ab89c12e80",
+      "sha256": "47f94ef13ff76d4516047a033280a47f1b64e86dc702b8eaed794ffa998e8636",
       "kind": "file"
     },
     ".harness/engineering.md": {
@@ -28,7 +28,7 @@
       "kind": "file"
     },
     ".harness/verification.md": {
-      "sha256": "7b85f7a788ff898df5a26b1f5337a5f21ff86e7b78bf6d5147300636f87a8c96",
+      "sha256": "f6ce363ef8ce210690867366b48a292f29c29cdb38dbae1842a1cd9bc5004d16",
       "kind": "file"
     },
     ".harness/tools.md": {
@@ -56,9 +56,17 @@
       "kind": "file"
     },
     ".harness/workflow.md": {
-      "sha256": "4b9d12cada0a6fcb92f8bb358731798825c601b907fb766166809b624de44ef5",
+      "sha256": "0e420aaab62882cb9bd70f135d137c43efed6f4d87dc527018dd16346e583380",
+      "kind": "file"
+    },
+    ".harness/tasks/audit-fixes-050.json": {
+      "sha256": "eb0d7b97751f90f9a694f44413a48be0091d275135bd991620a6220b17f89173",
+      "kind": "file"
+    },
+    ".harness/tasks/audit-fixes-050.md": {
+      "sha256": "61f3b0e70dd104505c0f76a456d0d2eedbeefa605543a165ed2f02ed0f3d43ba",
       "kind": "file"
     }
   },
-  "active_task": "complete-workflow"
+  "active_task": "audit-fixes-050"
 }
